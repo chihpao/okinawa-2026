@@ -40,6 +40,25 @@
             <label class="form-label" for="actMapUrl">Google Maps 連結</label>
             <input ref="mapUrlInput" type="url" id="actMapUrl" class="form-input" v-model="formData.mapUrl" placeholder="https://maps.app.goo.gl/...">
           </div>
+          <div class="form-group">
+            <label class="form-label" for="actImageUrl">景點/打卡照片連結</label>
+            <input type="url" id="actImageUrl" class="form-input" v-model="formData.imageUrl" placeholder="https://images.unsplash.com/...">
+            <div class="preset-photos">
+              <span class="preset-label">快捷選用沖繩美照：</span>
+              <div class="preset-chips">
+                <button
+                  v-for="photo in OKINAWA_PRESET_PHOTOS"
+                  :key="photo.name"
+                  type="button"
+                  class="preset-chip"
+                  :class="{ active: formData.imageUrl === photo.url }"
+                  @click="formData.imageUrl = photo.url"
+                >
+                  {{ photo.name }}
+                </button>
+              </div>
+            </div>
+          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -57,7 +76,7 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue'
-import { useTripStore } from '@/stores/trip'
+import { useTripStore, OKINAWA_PRESET_PHOTOS } from '@/stores/trip'
 import DayChips from '../ui/DayChips.vue'
 import { useToast } from '@/composables/useToast'
 
@@ -75,7 +94,7 @@ const localDayIndex = ref(0)
 const titleInput = ref(null)
 const mapUrlInput = ref(null)
 
-const formData = ref({ title: '', startTime: '', endTime: '', description: '', mapUrl: '' })
+const formData = ref({ title: '', startTime: '', endTime: '', description: '', mapUrl: '', imageUrl: '' })
 const isValid = computed(() => !!formData.value.title.trim())
 
 watch(() => props.visible, (newVal) => {
@@ -90,11 +109,12 @@ watch(() => props.visible, (newVal) => {
           startTime: activity.startTime || '',
           endTime: activity.endTime || '',
           description: activity.description || '',
-          mapUrl: activity.mapUrl || ''
+          mapUrl: activity.mapUrl || '',
+          imageUrl: activity.imageUrl || ''
         }
       }
     } else {
-      formData.value = { title: '', startTime: '', endTime: '', description: '', mapUrl: '' }
+      formData.value = { title: '', startTime: '', endTime: '', description: '', mapUrl: '', imageUrl: '' }
     }
   } else {
     document.body.style.overflow = ''
@@ -222,6 +242,42 @@ input[type="time"].form-input { font-variant-numeric: tabular-nums; }
 }
 .btn-primary.active { background: var(--accent); }
 .btn-primary.active:hover { background: var(--accent-deep); }
+
+.preset-photos {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.preset-label {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.preset-chip {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.preset-chip:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+.preset-chip.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
 
 @media (max-width: 600px) {
   .modal-overlay { align-items: stretch; justify-content: stretch; }

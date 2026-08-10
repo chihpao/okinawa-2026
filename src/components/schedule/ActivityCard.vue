@@ -18,8 +18,13 @@
       </div>
 
       <div class="act-title-wrap">
-        <span class="act-type-badge" :class="actTypeClass">{{ typeLabel }}</span>
+        <span class="act-type-badge" :class="actTypeClass">{{ typeIcon }} {{ typeLabel }}</span>
         <div class="act-title">{{ activity.title }}</div>
+      </div>
+
+      <!-- Activity Photo Preview -->
+      <div v-if="activity.imageUrl" class="act-photo-preview">
+        <img :src="activity.imageUrl" :alt="activity.title" loading="lazy" />
       </div>
 
       <div v-if="activity.description" class="act-desc">{{ activity.description }}</div>
@@ -45,7 +50,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { getActivityType, timeDisplay } from '@/stores/trip'
+import { getActivityType, timeDisplay, ACT_TYPES } from '@/stores/trip'
 
 const props = defineProps({
   activity: { type: Object, required: true },
@@ -57,10 +62,9 @@ const emit = defineEmits(['edit', 'delete'])
 const actType = computed(() => getActivityType(props.activity.title))
 const actTypeClass = computed(() => `act-${actType.value}`)
 
-const TYPE_LABELS = {
-  sight: '景點', food: '美食', transit: '交通', hotel: '住宿', shop: '購物', other: '其他'
-}
-const typeLabel = computed(() => TYPE_LABELS[actType.value] || '其他')
+const typeMeta = computed(() => ACT_TYPES[actType.value] || ACT_TYPES.other)
+const typeLabel = computed(() => typeMeta.value.label)
+const typeIcon = computed(() => typeMeta.value.icon)
 
 const isNotesLong = computed(() => props.activity.notes && props.activity.notes.length > 60)
 const notesExpanded = ref(false)
@@ -179,6 +183,23 @@ function onCardTap() {
 .act-title {
   font-size: 1.0625rem; font-weight: 600; color: var(--text-primary);
   line-height: 1.4;
+}
+.act-photo-preview {
+  margin: 0.6rem 0;
+  width: 100%;
+  height: 140px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+.act-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.act-photo-preview:hover img {
+  transform: scale(1.05);
 }
 .act-desc {
   font-size: var(--fs-body); color: var(--text-secondary);

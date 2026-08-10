@@ -41,3 +41,8 @@ npm run build
 - GSAP + Lenis (平滑動畫)
 - Google Apps Script API (REST Backend)
 - GitHub Pages (靜態部署)
+
+## 📁 專案文件與長期記憶
+- [`agents.md`](file:///C:/Entrance/B-Programming/Okinawa/agents.md)：AI 協作開發規範與長期記憶日誌（每次協作自動載入）。
+- [`skill.md`](file:///C:/Entrance/B-Programming/Okinawa/skill.md)：技術架構細節、Composables 模組與組件結構手冊。
+

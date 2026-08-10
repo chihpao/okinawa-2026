@@ -68,6 +68,13 @@
             {{ traveler.name }}
           </div>
         </div>
+        
+        <div class="hero-actions" style="margin-top: 1.5rem; animation: fadeUp .6s var(--ease-out-expo) .65s both;">
+          <button class="gallery-hero-btn" @click="$emit('open-gallery')">
+            <span class="btn-icon">📷</span>
+            進入家族相簿
+          </button>
+        </div>
       </div>
 
       <div class="hero-hint" v-if="state !== 'after'">
@@ -89,6 +96,7 @@ import { useMotion } from '@/composables/useMotion'
 import FlipNumber from '@/components/ui/FlipNumber.vue'
 
 const uiStore = useUiStore()
+defineEmits(['open-gallery'])
 const tripStore = useTripStore()
 const motion = useMotion()
 
@@ -255,5 +263,25 @@ function initHeroMotion() {
 }
 .hero-hint-arrow {
   display: inline-flex; animation: nudgeY 2.4s ease-in-out infinite;
+}
+
+.gallery-hero-btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--bg-overlay); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-strong);
+  padding: .6rem 1.25rem; border-radius: var(--radius-full);
+  font-size: var(--fs-body); font-weight: 500; color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transition: all .2s var(--ease-out);
+}
+.gallery-hero-btn:hover {
+  background: var(--paper-2);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.gallery-hero-btn .btn-icon {
+  font-size: 1.1rem;
 }
 </style>

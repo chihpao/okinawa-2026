@@ -5,7 +5,9 @@
 
     <main id="scheduleContainer">
       <Transition name="page">
-        <HeroSection v-if="uiStore.viewMode === 'home'" />
+        <div v-if="uiStore.viewMode === 'home'">
+          <HeroSection @open-gallery="isPhotoGalleryModalVisible = true" />
+        </div>
         <div v-else class="day-stack" :key="`day-${uiStore.activeDay}`">
           <DayView
             v-if="activeDayData"
@@ -39,6 +41,8 @@
       @close="closeDeleteModal"
       @confirm="onConfirmDelete"
     />
+
+    <PhotoGalleryModal v-model="isPhotoGalleryModalVisible" />
   </div>
 </template>
 
@@ -59,6 +63,7 @@ import FilmStrip from '@/components/home/FilmStrip.vue'
 import DayView from '@/components/schedule/DayView.vue'
 import ActivityModal from '@/components/modals/ActivityModal.vue'
 import DeleteModal from '@/components/modals/DeleteModal.vue'
+import PhotoGalleryModal from '@/components/modals/PhotoGalleryModal.vue'
 
 const uiStore = useUiStore()
 const tripStore = useTripStore()
@@ -67,6 +72,7 @@ const { showToast } = useToast()
 
 const isActivityModalVisible = ref(false)
 const isDeleteModalVisible = ref(false)
+const isPhotoGalleryModalVisible = ref(false)
 const editingActivityId = ref(null)
 const editingDayIndex = ref(0)
 
@@ -91,8 +97,8 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
 
-watch([isActivityModalVisible, isDeleteModalVisible], ([modal1, modal2]) => {
-  if (modal1 || modal2) {
+watch([isActivityModalVisible, isDeleteModalVisible, isPhotoGalleryModalVisible], (modals) => {
+  if (modals.some(Boolean)) {
     motion.stopLenis()
   } else {
     motion.startLenis()

@@ -31,11 +31,11 @@ export const DEFAULT_DATA = {
     {
       "date": "2026-08-14", "dayOfWeek": "五", "dayNumber": 2, "label": "第二天", "subtitle": "水族館 & 南部探索", "hasRentalCar": true,
       "activities": [
-        { "id": "d2-1", "startTime": "09:00", "endTime": "19:00", "title": "DMM 水族館", "description": "營業時間 09:00–19:00", "mapUrl": "https://maps.app.goo.gl/J3Sxn8GvXF48GBxb6", "notes": "" },
+        { "id": "d2-1", "startTime": "09:00", "endTime": "19:00", "title": "DMM 水族館", "description": "營業時間 09:00–19:00", "mapUrl": "https://maps.app.goo.gl/J3Sxn8GvXF48GBxb6", "notes": "", "imageUrl": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80" },
         { "id": "d2-2", "startTime": "10:00", "endTime": "21:00", "title": "iias 沖繩豐崎", "description": "商場，跟水族館同棟（營業時間 10:00–21:00）", "mapUrl": "https://maps.app.goo.gl/J3Sxn8GvXF48GBxb6", "notes": "" },
         { "id": "d2-3", "startTime": "12:00", "endTime": "", "title": "糸滿魚市場", "description": "在地海鮮市場", "mapUrl": "https://maps.app.goo.gl/odFCotQHGYccxCqG7", "notes": "" },
         { "id": "d2-4", "startTime": "13:30", "endTime": "", "title": "波上宮", "description": "沖繩著名神社", "mapUrl": "https://maps.app.goo.gl/ufJrKjWWRGVAFXww9", "notes": "" },
-        { "id": "d2-5", "startTime": "14:30", "endTime": "", "title": "波之上海灘", "description": "那霸市區的美麗海灘", "mapUrl": "https://maps.app.goo.gl/NDVUCtHN36rbvnJr7", "notes": "" },
+        { "id": "d2-5", "startTime": "14:30", "endTime": "", "title": "波之上海灘", "description": "那霸市區的美麗海灘", "mapUrl": "https://maps.app.goo.gl/NDVUCtHN36rbvnJr7", "notes": "", "imageUrl": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" },
         { "id": "d2-6", "startTime": "16:00", "endTime": "", "title": "瀨長島", "description": "白色希臘風商店街＋海景", "mapUrl": "https://maps.app.goo.gl/PMqp8EFApnQTmFux5", "notes": "" },
         { "id": "d2-7", "startTime": "19:30", "endTime": "", "title": "晚餐時間", "description": "", "mapUrl": "", "notes": "" },
         { "id": "d2-8", "startTime": "22:00", "endTime": "", "title": "居酒屋", "description": "", "mapUrl": "", "notes": "" }
@@ -44,10 +44,10 @@ export const DEFAULT_DATA = {
     {
       "date": "2026-08-15", "dayOfWeek": "六", "dayNumber": 3, "label": "第三天", "subtitle": "世界遺產 & 美國村", "hasRentalCar": true,
       "activities": [
-        { "id": "d3-1", "startTime": "09:00", "endTime": "", "title": "首里城", "description": "世界文化遺產，琉球王國的象徵", "mapUrl": "https://maps.app.goo.gl/x6PA2FSKSXnzPLaG7", "notes": "" },
+        { "id": "d3-1", "startTime": "09:00", "endTime": "", "title": "首里城", "description": "世界文化遺產，琉球王國的象徵", "mapUrl": "https://maps.app.goo.gl/x6PA2FSKSXnzPLaG7", "notes": "", "imageUrl": "https://images.unsplash.com/photo-1528164344705-47542687990d?auto=format&fit=crop&w=800&q=80" },
         { "id": "d3-2", "startTime": "10:30", "endTime": "", "title": "西來院（達摩寺）", "description": "寧靜的古寺", "mapUrl": "https://maps.app.goo.gl/Zy9CaEhQg6Z45rG66", "notes": "" },
-        { "id": "d3-3", "startTime": "13:00", "endTime": "", "title": "殘波岬（燈塔）", "description": "壯觀的海岬與白色燈塔", "mapUrl": "https://maps.app.goo.gl/uTzHZ6GgooheYwFZ7", "notes": "" },
-        { "id": "d3-4", "startTime": "16:00", "endTime": "", "title": "美國村", "description": "逛街 & Chill", "mapUrl": "https://maps.app.goo.gl/63dfhXpJ9nyLvwxj7", "notes": "" },
+        { "id": "d3-3", "startTime": "13:00", "endTime": "", "title": "殘波岬（燈塔）", "description": "壯觀的海岬與白色燈塔", "mapUrl": "https://maps.app.goo.gl/uTzHZ6GgooheYwFZ7", "notes": "", "imageUrl": "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80" },
+        { "id": "d3-4", "startTime": "16:00", "endTime": "", "title": "美國村", "description": "逛街 & Chill", "mapUrl": "https://maps.app.goo.gl/63dfhXpJ9nyLvwxj7", "notes": "", "imageUrl": "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80" },
         { "id": "d3-5", "startTime": "17:30", "endTime": "", "title": "日落海灘", "description": "海灘看夕陽", "mapUrl": "https://maps.app.goo.gl/JEtSz7oXeaVYTXTJ7", "notes": "" },
         { "id": "d3-6", "startTime": "19:00", "endTime": "", "title": "AEON Mall 永旺夢樂城", "description": "購物中心", "mapUrl": "https://maps.app.goo.gl/fJ2viTEp2RU9pFcd7", "notes": "" },
         { "id": "d3-7", "startTime": "22:00", "endTime": "", "title": "居酒屋", "description": "", "mapUrl": "", "notes": "" }
@@ -79,6 +79,24 @@ const ACT_KEYWORDS = {
   sight: ['水族館', '海灘', '神社', '寺', '城', '岬', '島', '美國村', '通', '宮'],
   hotel: ['飯店', '民宿', '旅館', '住宿', 'hotel', 'Hotel', 'Hostel', 'チェックイン']
 }
+
+export const ACT_TYPES = {
+  transit: { label: '交通搭乘', icon: '✈️', color: '#1F8C78', bg: 'rgba(31, 140, 120, 0.15)' },
+  food: { label: '美食饗宴', icon: '🍔', color: '#C84B2F', bg: 'rgba(200, 75, 47, 0.15)' },
+  shop: { label: '購物採買', icon: '🛍️', color: '#C9903D', bg: 'rgba(201, 144, 61, 0.15)' },
+  sight: { label: '熱門景點', icon: '⛩️', color: '#8E44AD', bg: 'rgba(142, 68, 173, 0.15)' },
+  hotel: { label: '住宿飯店', icon: '🏨', color: '#2980B9', bg: 'rgba(41, 128, 185, 0.15)' },
+  other: { label: '行程規劃', icon: '📍', color: '#7F8C8D', bg: 'rgba(127, 140, 141, 0.15)' }
+}
+
+export const OKINAWA_PRESET_PHOTOS = [
+  { name: 'DMM 水族館', url: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80' },
+  { name: '波之上海灘', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+  { name: '美國村夕陽', url: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
+  { name: '首里城古蹟', url: 'https://images.unsplash.com/photo-1528164344705-47542687990d?auto=format&fit=crop&w=800&q=80' },
+  { name: '殘波岬燈塔', url: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80' },
+  { name: '沖繩居酒屋與美食', url: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=800&q=80' }
+]
 
 export function getActivityType(title) {
   if (!title) return 'other'
@@ -120,6 +138,24 @@ export const useTripStore = defineStore('trip', {
     trip: (state) => state.appData?.trip || {},
     days: (state) => state.appData?.days || [],
     travelers: (state) => state.appData?.trip?.travelers || [],
+    allPhotos: (state) => {
+      if (!state.appData?.days) return []
+      const list = []
+      state.appData.days.forEach(day => {
+        day.activities.forEach(act => {
+          if (act.imageUrl) {
+            list.push({
+              id: act.id,
+              title: act.title,
+              dayLabel: day.label,
+              subtitle: day.subtitle,
+              url: act.imageUrl
+            })
+          }
+        })
+      })
+      return list
+    },
     syncState: (state) => state.cloudSync.syncState,
     syncLabel: (state) => state.cloudSync.syncLabel
   },
@@ -160,6 +196,7 @@ export const useTripStore = defineStore('trip', {
         title: formData.title,
         description: formData.description,
         mapUrl: formData.mapUrl,
+        imageUrl: formData.imageUrl || ''
       }
 
       if (this.editingActivityId && originalDay) {
