@@ -24,12 +24,12 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="actStartTime">開始時間</label>
-              <input type="time" id="actStartTime" class="form-input" v-model="formData.startTime">
+              <label class="form-label">開始時間</label>
+              <TimePicker v-model="formData.startTime" title="開始時間" placeholder="選擇開始時間" />
             </div>
             <div class="form-group">
-              <label class="form-label" for="actEndTime">結束時間</label>
-              <input type="time" id="actEndTime" class="form-input" v-model="formData.endTime">
+              <label class="form-label">結束時間</label>
+              <TimePicker v-model="formData.endTime" title="結束時間" placeholder="選擇結束時間" />
             </div>
           </div>
           <div class="form-group">
@@ -78,6 +78,7 @@
 import { ref, watch, computed } from 'vue'
 import { useTripStore, OKINAWA_PRESET_PHOTOS } from '@/stores/trip'
 import DayChips from '../ui/DayChips.vue'
+import TimePicker from '../ui/TimePicker.vue'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
@@ -221,7 +222,7 @@ function onTouchEnd() {
   outline: none;
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
-input[type="time"].form-input { font-variant-numeric: tabular-nums; }
+
 .modal-footer {
   padding: 1rem 1.5rem;
   display: flex; justify-content: flex-end; gap: .75rem;
@@ -277,6 +278,10 @@ input[type="time"].form-input { font-variant-numeric: tabular-nums; }
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .form-row { flex-direction: column; gap: 1.1rem; }
 }
 
 @media (max-width: 600px) {
