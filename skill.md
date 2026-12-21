@@ -35,3 +35,8 @@
 - GSAP + Lenis：提供視差滾動與平滑的頁面捲動體驗。
 - CSS 變數：Design Tokens 統一定義於 `variables.css`，方便維護及主題擴充。
 
+
+
+## 2026-12-22 倉庫位置
+
+GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，Pages 路徑為 `/okinawa-2026/`，自訂網域維持 https://okinawa.chihpao.com/ 。

@@ -24,3 +24,8 @@
 
 ## 本機工作區入口（2026-12-17）
 在 Pao 工作區開發時，先讀取[上層協作規則](../../AGENTS.md)及[專案索引](../../PROJECTS.md)。獨立取得此專案時，仍以本目錄為專案根目錄，不依賴外部文件啟動。
+
+
+## 2026-12-22 倉庫位置
+
+GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，Pages 路徑為 `/okinawa-2026/`，自訂網域維持 https://okinawa.chihpao.com/ 。

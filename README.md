@@ -2,7 +2,7 @@
 
 沖繩五天四夜 *家族旅行行程共筆*
 
-🔗 **https://chihpao.github.io/Okinawa/**
+🔗 **https://chihpao.github.io/okinawa-2026/**
 
 ## 主要特色
 
@@ -43,6 +43,6 @@ npm run build
 - GitHub Pages (靜態部署)
 
 ## 📁 專案文件與長期記憶
-- [`agents.md`](file:///C:/Entrance/B-Programming/Okinawa/agents.md)：AI 協作開發規範與長期記憶日誌（每次協作自動載入）。
-- [`skill.md`](file:///C:/Entrance/B-Programming/Okinawa/skill.md)：技術架構細節、Composables 模組與組件結構手冊。
+- [`agents.md`](./agents.md)：AI 協作開發規範與長期記憶日誌（每次協作自動載入）。
+- [`skill.md`](./skill.md)：技術架構細節、Composables 模組與組件結構手冊。
 
