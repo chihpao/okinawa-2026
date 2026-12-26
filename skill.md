@@ -1,42 +1,15 @@
-# 技術技能 (Technical Skills)
+# 沖繩小島技術說明
 
-本專案經過架構重構，現採用 Vue 3 + Vite 的現代前端技術棧。
+Vue 3、Pinia、Vite。App.vue 在小島與 #album 間切換，GSAP 與 Lenis 僅在允許動態的桌機按需載入。相機座標需配合 public/journal/island.webp 和 pocket.webp 兩種構圖。更換風景順序後請一併檢查四個地標與 tests/journal.py。
 
-## 1. 雲端資料同步機制 (Pinia + Composable)
-- 使用 Google Apps Script REST API 作為後端儲存。
-- `useCloudSync.js` 負責封裝同步邏輯，並與 `tripStore` 結合。
-- Debounce 機制：編輯或新增資料時，等待短暫時間內無其他操作才發送同步請求。
-- 自動輪詢機制：定時發送 GET 請求取得最新資料，並比對 hash 判斷是否需要更新 UI。
+Album.vue 分類顯示家族照片、小島風景與景點圖庫，每次載入 12 張。Viewer.vue 使用原生 dialog、VueUse 觸控及放映計時。設計變數位於 src/styles/variables.css。
 
-## 2. Composables 組合式邏輯模組
-- `useCloudSync.js`：發送 GET/POST 到 GAS 後端，並處理解析、防抖與資料寫入。
-- `useCountdown.js`：計算距離沖繩之旅開跑的剩餘天、時、分、秒，支援即時響應式更新。
-- `useMotion.js`：封裝 Lenis 平滑滾動與 GSAP 頁面視差/微動態淡入效果。
-- `useToast.js`：全域通知提示 (Toast Notice) 觸發器。
+正式版只讀原 GAS，取得資料失敗時繼續顯示本機內容。先讀 okinawa-journal-v1，再讀舊快取 okinawa-data-v5。仍支援 photos 與 days[].activities[].imageUrl。原始 data.json 保留，無須遷移。請勿直接加入私人照片到公開儲存庫。
 
-## 3. 元件化與狀態管理 (Vue SFC & Pinia)
-- **Pinia Stores**：
-  - `trip.js`：負責行程資料 (Trip/Days/Activities) 的讀取、新增、編輯、刪除、跨日搬移與排序。
-  - `ui.js`：負責全局視圖狀態 (View Mode, Active Day 選擇, 導覽列隱藏/顯示)。
-- **SFC 組件結構**：
-  - `components/home/`：Hero 區塊 (`HeroSection`), 倒數計時卡片 (`DayFrame`), 膠捲亮點展示 (`FilmStrip`), 沖繩天氣與旅遊助手 Widget (`WeatherEmergencyWidget`)。
-  - `components/layout/`：頂部列 (`TopBar`), 底部導覽 (`BottomNav`), 返回頂部按鈕 (`BackToTop`)。
-  - `components/modals/`：行程編輯/新增彈窗 (`ActivityModal`), 刪除確認框 (`DeleteModal`), 相簿燈箱 Modal (`PhotoGalleryModal`), 緊急自駕指南 Modal (`EmergencyModal`)。
-  - `components/schedule/`：每日行程總覽 (`DayView`), 單項活動卡片 (`ActivityCard` 含圖片預覽與 Emoji 類別 Badge)。
-  - `components/ui/`：天數切換標籤 (`DayChips`), 翻牌數字動畫 (`FlipNumber`), 全頁載入器 (`PageLoader`), 提示訊息容器 (`ToastContainer`)。
+## 3D 探索模式
 
-## 4. 行動端體驗最佳化
-- **Mobile-first**：以行動裝置優先，再透過 `min-width` 設定大螢幕樣式。
-- **膠捲排版**：精準使用 `flex: 1 1 0` 與 `gap` 計算，確保手機與電腦皆完美平分 5 個相機膠捲不跑版。
-- **Auto-hide 導覽列**：精準判斷 `scroll delta`，往下捲動隱藏、往上捲動顯示，提升可視範圍。
-- **Native Events**：使用 Vue `@click.stop` 完全避免舊版 Vanilla JS `innerHTML` 造成的事件遺失 bug。
+World.vue 管理鍵盤、觸控與 WebGL 失效時的插畫備援。island.js 使用 Three.js 幾何模型、共用材質與實例化場景，卸載時釋放 GPU 資源。新增地標時同步調整場景座標與 App.vue 的照片入口。
 
-## 5. 動畫與視覺
-- GSAP + Lenis：提供視差滾動與平滑的頁面捲動體驗。
-- CSS 變數：Design Tokens 統一定義於 `variables.css`，方便維護及主題擴充。
+## 探索操作
 
-
-
-## 2026-12-22 倉庫位置
-
-GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，Pages 路徑為 `/okinawa-2026/`，自訂網域維持 https://okinawa.chihpao.com/ 。
+World.vue 使用 Pointer Capture 區分搖桿與轉向觸點。水平滑動繞角色旋轉，垂直控制俯仰。加速鍵為手機切換、桌機 Shift 按住。island.js 僅首次渲染靜態陰影，動態角色使用接觸陰影。

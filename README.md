@@ -1,48 +1,25 @@
-# ☀ 8月沖繩輕旅（Okinawa Trip Planner）
+# 沖繩家族旅行 · 2026
 
-沖繩五天四夜 *家族旅行行程共筆*
+首頁為 Three.js 3D 沖繩小島。操作風獅爺走到燈塔、首里城、摩天輪或鯨鯊旁，點出現的相機按鈕即可查看對應的照片。回憶放映優先播放家族照片。
 
-🔗 **https://chihpao.github.io/okinawa-2026/**
+- 電腦使用 WASD 或方向鍵移動、按住 Shift 加速、空白鍵跳躍、拖曳轉視角、R 回正、E 看附近照片。
+- 手機按住左下搖桿移動，可同時按右下跳躍。點加速切換跑步，滑動場景旋轉與俯仰，點指南針回正。移動方向跟隨鏡頭。
+- 無法使用 WebGL 2 時自動切換到插畫地圖，仍可點相機或開相簿。
 
-## 主要特色
+- 相簿直達網址使用 `#album`。支援舒適與密集檢視，各分類獨立記錄本次已載入張數。
+- 點照片放大，左右滑動或使用方向鍵換圖，Esc 關閉。放映每五秒換圖，可隨時暫停。
+- 全站唯讀，已移除每日行程與日期選單。保留原始資料，舊日期連結會回到小島。
 
-### Vue 3 現代化架構
-- 採用 Vue 3 (Composition API) + Vite 建置，提供極速的開發與載入體驗。
-- 透過 Pinia 進行狀態管理，將 UI 狀態與商業邏輯完美解耦。
-- 零後端架構：透過 Google Apps Script REST API 實現雲端資料同步，無需自建伺服器。
-- 智慧節流：防抖 (Debounce) 寫入防止頻繁呼叫、定時輪詢更新。
+## 開發與檢查
 
-### 高質感 Mobile-first 設計
-- **深色優先**：精選配色系統——朱紅 `#C84B2F`、海藍 `#1F8C78`、琥珀 `#C9903D`
-- 毛玻璃質感卡片 + GSAP / Lenis 平滑滾動與微動態效果。
-- 響應式設計完美適配手機與桌面裝置，專為手機優化操作手感。
+使用 Node.js 24 和 npm，在專案根目錄執行 `npm ci` 及 `npm run dev`。開發版只讀本機資料及瀏覽器快取。可用全新瀏覽器設定檔測試，避免混用個人快取。
 
-### 完整 CRUD 功能
-- 支援新增活動、即時編輯 / 刪除操作。
-- 支援跨日行程搬移。
-- Bottom Sheet Modal 表單 / 確認對話框設計。
+`npm run build` 會重建 GitHub Pages 使用的 `docs/`。以 `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` 啟動成品後，先由另一終端執行 `python tests/journal.py`。測試需要 Python Playwright 與 Chromium，可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 準備。測試會攔截所有非本機請求。可將 SHOTS 設為已存在的目錄來儲存截圖。
 
-## 本地開發
+正式版在開啟頁面及手動更新時向原 Google Apps Script 讀取資料。無法連線時可繼續閱讀本機內容。GitHub Pages 仍使用 main 的 /docs，本分支不觸發部署。
 
-**啟動開發伺服器**：
-```bash
-npm install
-npm run dev
-```
+## 照片與隱私
 
-**建置生產版本**：
-```bash
-npm run build
-```
+小島插畫與部分風景圖是 AI 生成的示意風景。原始海岸照保留於 `public/assets/hero.jpg`。Fredoka 標題字型使用 OFL 授權，授權文件在 `public/journal/Fredoka-LICENSE.txt`。舊版景點配圖沿用外部網址，可用性取決於來源網站。
 
-## 技術棧
-- Vue 3 + Vite + Pinia
-- CSS3 (Vanilla CSS, CSS Variables)
-- GSAP + Lenis (平滑動畫)
-- Google Apps Script API (REST Backend)
-- GitHub Pages (靜態部署)
-
-## 📁 專案文件與長期記憶
-- [`agents.md`](./agents.md)：AI 協作開發規範與長期記憶日誌（每次協作自動載入）。
-- [`skill.md`](./skill.md)：技術架構細節、Composables 模組與組件結構手冊。
-
+此儲存庫與 Pages 為公開環境。唯讀介面和 noindex 都不提供存取控制。分享私人照片前，請確認相簿來源和網站的閱覽權限。請勿將私人照片直接提交到公開儲存庫。
