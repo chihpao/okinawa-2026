@@ -12,7 +12,22 @@ export default defineConfig({
   },
   build: {
     outDir: 'docs',
-    emptyOutDir: true
+    emptyOutDir: true,
+    rolldownOptions: {
+      checks: {
+        invalidAnnotation: false
+      },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'three',
+              test: /node_modules[\\/]three[\\/]/
+            }
+          ]
+        }
+      }
+    }
   },
   server: {
     port: 3000,

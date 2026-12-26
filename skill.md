@@ -16,7 +16,8 @@ World.vue 使用 Pointer Capture 區分搖桿與轉向觸點。水平滑動繞�
 
 ## 部署與驗證規範
 
-- `vite.config.js` 維持 `base: './'` 與 `build.outDir: 'docs'`，GitHub Pages 由 `main` 分支 `/docs` 託管，切勿改回根目錄。
+- `vite.config.js` 維持 `base: './'` 與 `build.outDir: 'docs'`，透過 `rolldownOptions.output.codeSplitting` 將 `three` 獨立拆分為延遲載入 chunk（`three-*.js`），確保與 `island-*.js` 均低於 500 kB。GitHub Pages 由 `main` 分支 `/docs` 託管，切勿改回根目錄。
+- 自訂網域 `https://okinawa.chihpao.com/` 由 Cloudflare Pages 專案 `chihpao-okinawa` 託管；每次重建並更新 `docs/` 後，同步執行 `npx wrangler pages deploy docs --project-name chihpao-okinawa --branch main`。
 - 建置後確認 `docs/index.html`、`docs/_headers`、相對路徑動態載入 chunk（`island-*.js`、`gsap-*.js`、`lenis-*.js`）與 `../journal/fredoka.ttf` 字型路徑。
 - 本機以 `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` 搭配 `python tests/journal.py` 驗證 `390×844`、`412×915`、`1440×900` 三尺寸（僅對本機發送請求，並模擬 GAS 唯讀回應）。
 - 正式部署後須確認 `https://chihpao.github.io/okinawa-2026/` 的 3D 小島初始化、`#album` 相簿、行動版搖桿與靜態資源無 404。

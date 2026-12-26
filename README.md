@@ -22,8 +22,9 @@
 
 - 前端與建置：Vue 3、Vite、Pinia、Three.js、GSAP、Lenis、VueUse、Lucide、Vanilla CSS
 - 資料來源：Google Apps Script 唯讀 API，保留原始 `data.json` 與 `okinawa-data-v5` 舊快取相容性
-- 部署：GitHub Pages，來源為 `main` 分支的 `/docs` 目錄，Vite 設定 `base: './'` 相對路徑
-- 正式網址：https://chihpao.github.io/okinawa-2026/
+- 部署：
+  - GitHub Pages：`https://chihpao.github.io/okinawa-2026/`（來源為 `main` 分支 `/docs` 目錄，Vite 設定 `base: './'` 相對路徑）
+  - Cloudflare Pages 自訂網域：`https://okinawa.chihpao.com/`（專案 `chihpao-okinawa`，更新 `docs/` 後執行 `npx wrangler pages deploy docs --project-name chihpao-okinawa --branch main` 同步更新）
 
 ## 回復部署前版本
 
