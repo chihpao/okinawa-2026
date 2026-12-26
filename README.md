@@ -16,7 +16,18 @@
 
 `npm run build` 會重建 GitHub Pages 使用的 `docs/`。以 `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` 啟動成品後，先由另一終端執行 `python tests/journal.py`。測試需要 Python Playwright 與 Chromium，可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 準備。測試會攔截所有非本機請求。可將 SHOTS 設為已存在的目錄來儲存截圖。
 
-正式版在開啟頁面及手動更新時向原 Google Apps Script 讀取資料。無法連線時可繼續閱讀本機內容。GitHub Pages 仍使用 main 的 /docs，本分支不觸發部署。
+正式版在開啟頁面及手動更新時向原 Google Apps Script 讀取資料。無法連線時可繼續閱讀本機內容。
+
+## 架構總覽
+
+- 前端與建置：Vue 3、Vite、Pinia、Three.js、GSAP、Lenis、VueUse、Lucide、Vanilla CSS
+- 資料來源：Google Apps Script 唯讀 API，保留原始 `data.json` 與 `okinawa-data-v5` 舊快取相容性
+- 部署：GitHub Pages，來源為 `main` 分支的 `/docs` 目錄，Vite 設定 `base: './'` 相對路徑
+- 正式網址：https://chihpao.github.io/okinawa-2026/
+
+## 回復部署前版本
+
+3D 小島版合併前的最後一個 `main` commit 為 `dc8432da39ee6479be2c8e3ffa4aa9022c8dc532`（舊版行程規劃工具）。如需回復且不使用 Force Push，可於 `main` 上以 `git revert -m 1 517da61d4ff2430c849d24c0a26be5a174f222fa` 建立還原提交（或從該 commit 還原檔案後重新執行 `npm run build`），再推送至 `origin/main` 觸發 GitHub Pages 重新部署。
 
 ## 照片與隱私
 

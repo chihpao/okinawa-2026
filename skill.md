@@ -13,3 +13,11 @@ World.vue 管理鍵盤、觸控與 WebGL 失效時的插畫備援。island.js �
 ## 探索操作
 
 World.vue 使用 Pointer Capture 區分搖桿與轉向觸點。水平滑動繞角色旋轉，垂直控制俯仰。加速鍵為手機切換、桌機 Shift 按住。island.js 僅首次渲染靜態陰影，動態角色使用接觸陰影。
+
+## 部署與驗證規範
+
+- `vite.config.js` 維持 `base: './'` 與 `build.outDir: 'docs'`，GitHub Pages 由 `main` 分支 `/docs` 託管，切勿改回根目錄。
+- 建置後確認 `docs/index.html`、`docs/_headers`、相對路徑動態載入 chunk（`island-*.js`、`gsap-*.js`、`lenis-*.js`）與 `../journal/fredoka.ttf` 字型路徑。
+- 本機以 `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` 搭配 `python tests/journal.py` 驗證 `390×844`、`412×915`、`1440×900` 三尺寸（僅對本機發送請求，並模擬 GAS 唯讀回應）。
+- 正式部署後須確認 `https://chihpao.github.io/okinawa-2026/` 的 3D 小島初始化、`#album` 相簿、行動版搖桿與靜態資源無 404。
+- 回復部署前版本基準：`dc8432da39ee6479be2c8e3ffa4aa9022c8dc532`（merge commit 為 `517da61d4ff2430c849d24c0a26be5a174f222fa`）。
