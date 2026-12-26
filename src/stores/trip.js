@@ -5,8 +5,15 @@ import { readCache, readCloud } from '../composables/useCloudSync'
 // Only the date range belongs in the public island view.
 const bundled = { trip: { startDate: '2026-08-13', endDate: '2026-08-17' }, days: [] }
 
+const brokenImageFallbacks = {
+  'https://images.unsplash.com/photo-1528164344705-47542687990d?auto=format&fit=crop&w=800&q=80':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Naha_Okinawa_Japan_Shuri-Castle-01.jpg/960px-Naha_Okinawa_Japan_Shuri-Castle-01.jpg',
+}
+
 function photoURL(url) {
-  return typeof url === 'string' && /^(https?:\/\/|data:image\/|\.\/|\/[^/])/.test(url) ? url : ''
+  if (typeof url !== 'string') return ''
+  const resolved = brokenImageFallbacks[url] ?? url
+  return /^(https?:\/\/|data:image\/|\.\/|\/[^/])/.test(resolved) ? resolved : ''
 }
 const dateLabel = (date) => date.slice(5).replace('-', '.')
 const memories = [
@@ -33,11 +40,11 @@ export const useTripStore = defineStore('trip', {
     sights() {
       const photos = this.data.days.flatMap((day) =>
         day.activities
-          .filter((a) => photoURL(a.imageUrl))
           .map((a) => ({
-            url: a.imageUrl,
+            url: photoURL(a.imageUrl),
             caption: a.title,
-          })),
+          }))
+          .filter((p) => p.url),
       )
       // Keep the old planner's preset images separate from family uploads.
       return photos.concat(presets.filter((preset) => !photos.some((p) => p.url === preset.url)))
