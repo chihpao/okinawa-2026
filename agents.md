@@ -22,7 +22,7 @@
 - **v4.0 (2026-08)**：升級沖繩相簿牆燈箱 Modal、天氣與緊急自駕指南 Widget、活動圖片預覽與 Emoji 類別 Badge (美食/景點/購物/交通/住宿)，全站 built 通過。
 - **v4.1 (2026-08)**：全面重新設計 WeatherWidget / PhotoGalleryModal / EmergencyModal 三組件，統一暖色紙紋風格；PhotoGallery 改為家族共享相簿（所有人可上傳/瀏覽/刪除，資料透過 GAS 雲端同步）。
 - **v5.0 (2026-12)**：正式採納並合併 PR #1（`feature/okinawa-family-journal`，commit `4ad914b91d8338569295387d1badd15faa5e3a36`，merge commit `517da61d4ff2430c849d24c0a26be5a174f222fa`）至 `main` 並部署至 GitHub Pages（`https://chihpao.github.io/okinawa-2026/`）。轉型為 Three.js 3D 沖繩互動小島與唯讀家族旅行相簿，移除每日行程、倒數與雲端寫入功能，保留原始 `data.json` 與 `okinawa-data-v5` 舊快取相容性；部署前基準版本為 `dc8432da39ee6479be2c8e3ffa4aa9022c8dc532`。
-- **v5.0.1 (2026-12)**：修正 `src/stores/scenery.json` 首里城外部圖片 404（改用 Wikimedia Commons 有效圖片）、執行 `npm audit fix` 清除全部 6 項依賴弱點（`0 vulnerabilities`）、於 `vite.config.js` 設定 Rolldown 拆分 `three` chunk（`three-*.js` < 500 kB、`island-*.js` ~10.6 kB）並消除建置警告；同時同步部署 `docs/` 至 Cloudflare Pages 專案 `chihpao-okinawa`（`https://okinawa.chihpao.com/`），使自訂網域與 GitHub Pages 一致。
+- **v5.0.1 (2026-12)**：修正 `src/stores/scenery.json` 首里城外部圖片 404 與殘波岬（燈塔）圖文不符問題（皆改用 Wikimedia Commons 有效圖片，並於 `src/stores/trip.js` 做唯讀網址對應與去重）、執行 `npm audit fix` 清除全部 6 項依賴弱點（`0 vulnerabilities`）、於 `vite.config.js` 設定 Rolldown 拆分 `three` chunk（`three-*.js` < 500 kB、`island-*.js` ~10.6 kB）並消除建置警告；同時同步部署 `docs/` 至 Cloudflare Pages 專案 `chihpao-okinawa`（`https://okinawa.chihpao.com/`），使自訂網域與 GitHub Pages 一致。
 
 ## 本機工作區入口（2026-12-17）
 在 Pao 工作區開發時，先讀取[上層協作規則](../../AGENTS.md)及[專案索引](../../PROJECTS.md)。獨立取得此專案時，仍以本目錄為專案根目錄，不依賴外部文件啟動。

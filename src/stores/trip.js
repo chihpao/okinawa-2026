@@ -8,6 +8,8 @@ const bundled = { trip: { startDate: '2026-08-13', endDate: '2026-08-17' }, days
 const brokenImageFallbacks = {
   'https://images.unsplash.com/photo-1528164344705-47542687990d?auto=format&fit=crop&w=800&q=80':
     'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Naha_Okinawa_Japan_Shuri-Castle-01.jpg/960px-Naha_Okinawa_Japan_Shuri-Castle-01.jpg',
+  'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80':
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/IMG_%E6%AE%8B%E6%B3%A2%E5%B2%AC%E7%81%AF%E5%8F%B0.jpg/960px-IMG_%E6%AE%8B%E6%B3%A2%E5%B2%AC%E7%81%AF%E5%8F%B0.jpg',
 }
 
 function photoURL(url) {
