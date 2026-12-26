@@ -1,17 +1,18 @@
 @font-face {
-  font-family: Signature;
-  src: url('/journal/signature.ttf') format('truetype');
+  font-family: Fredoka;
+  src: url('/journal/fredoka.ttf');
+  font-weight: 700;
   font-display: swap;
 }
 :root {
-  --paper-1: #f9f7f1;
-  --ink: #17383c;
-  --sea: #106966;
-  --accent: #bf492b;
-  --muted: #576c6b;
-  --line: #d6dcd5;
-  --serif: Georgia, 'Songti TC', 'Noto Serif CJK TC', 'PMingLiU', serif;
-  --gutter: clamp(24px, 7vw, 128px);
-  --radius: 7px;
-  --header: 88px;
+  --ink: #102f4a;
+  --paper-1: #fffaec;
+  --sea: #007071;
+  --muted: #426276;
+  --accent: #ff6345;
+  --sun: #ffda42;
+  --radius: 15px;
+  --edge: clamp(20px, 4vw, 82px);
+  --stroke: 2.5px solid var(--ink);
+  --shadow: 0 4px 0 var(--ink);
 }

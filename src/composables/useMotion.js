@@ -14,6 +14,7 @@ export function useMotion() {
     if (id !== revision) return
     lenis = new Lenis({ autoRaf: true, lerp: 0.18, prevent: (node) => node.tagName === 'DIALOG' })
     context = gsap.context(() => {
+      if (!document.querySelector('.cover-copy')) return
       gsap.from('.cover-copy', {
         y: 12,
         duration: 0.75,

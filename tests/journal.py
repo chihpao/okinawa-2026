@@ -24,7 +24,7 @@ def check(browser, width, height):
     page.set_default_timeout(4000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    responses = [TRIP, dict(TRIP, photos=PHOTOS), {}, dict(TRIP, days=[])]
+    responses = [TRIP, dict(TRIP, photos=[dict(PHOTOS[i % 2], ts=i) for i in range(14)]), {}, TRIP]
     requests = []
 
     def route(request):
@@ -42,7 +42,9 @@ def check(browser, width, height):
     page.evaluate("document.fonts.ready")
     page.wait_for_timeout(850)
     find = page.locator
-    expect(find(".strip a")).to_have_count(5)
+    expect(find(".pin")).to_have_count(4)
+    expect(page.get_by_text("每日行程")).to_have_count(0)
+    expect(find(".dock .play")).to_be_in_viewport()
     assert page.evaluate("document.images[0].naturalWidth") > 0
 
     def capture(name):
@@ -53,27 +55,32 @@ def check(browser, width, height):
     capture("home")
     if width == 412:
         assert not page.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('gsap-'))")
-    if mobile:
-        find(".strip a").first.tap()
-    else:
-        find(".strip a").first.click()
-    expect(find("article")).to_have_count(3)
-    capture("day")
-    for i, day in enumerate(TRIP["days"]):
-        find(".tabs a").nth(i).click()
-        expect(find("article")).to_have_count(len(day["activities"]))
-        expect(find("h3")).to_have_text(day["subtitle"])
-    find(".next").click()
-    expect(find(".empty")).to_be_visible()
-    find(".status button").click()
-    expect(find(".grid button")).to_have_count(2)
-    find("select").select_option("1")
-    expect(find(".grid button")).to_have_count(1)
-    find(".grid button").click()
-    expect(find("dialog p")).to_have_text("測試二")
+    for pin, caption in zip(find(".pin").all(), ["古宇利大橋","首里城","棕櫚樹下的夕陽","水族館的鯨鯊"]):
+        if mobile:
+            pin.tap()
+        else:
+            pin.click()
+        expect(find("dialog p")).to_have_text(caption)
+        page.keyboard.press("Escape")
+        expect(find("dialog")).not_to_be_visible()
+    find(".dock .play").click()
+    expect(find('[aria-label="暫停"]')).to_be_visible()
     page.keyboard.press("Escape")
-    find("select").select_option("-1")
+    find("nav a").last.click()
+    expect(find(".grid button")).to_have_count(7)
+    page.wait_for_function("Array.from(document.images).slice(0,4).every(img=>img.complete)")
+    capture("album")
+    find(".layout").click()
+    expect(find(".compact button")).to_have_count(7)
+    find(".tools button").first.click()
+    expect(find(".empty")).to_be_visible()
+    find(".refresh").click()
+    expect(find(".grid button")).to_have_count(12)
+    find(".more").click()
+    expect(find(".grid button")).to_have_count(14)
+    expect(find(".grid button").nth(12)).to_be_focused()
     find(".grid button").first.click()
+    expect(find("dialog p")).to_have_text("測試二")
     page.keyboard.press("ArrowRight")
     expect(find("dialog p")).to_have_text("測試一")
     if mobile:
@@ -86,21 +93,18 @@ def check(browser, width, height):
             session.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
         expect(find("dialog p")).to_have_text("測試二")
     find(".close").click()
-    find(".bar .play").click()
+    find(".heading .play").click()
     expect(find('[aria-label="暫停"]')).to_be_visible()
     find('[aria-label="暫停"]').click()
     expect(find('[aria-label="播放"]')).to_be_visible()
     page.keyboard.press("Escape")
-    find(".filters button").last.click()
-    capture("album")
-    find(".filters button").nth(1).click()
+    find(".tools button").nth(2).click()
     expect(find(".photo span").first).to_have_text("照片無法載入")
-    find(".status button").click()
-    expect(find(".status")).to_contain_text("無法更新")
-    find(".filters button").first.click()
-    expect(find(".grid button")).to_have_count(2)
-    find(".status button").click()
-    find(".bar nav a").nth(1).click()
+    find(".refresh").click()
+    expect(find(".summary")).to_contain_text("更新失敗")
+    find(".tools button").first.click()
+    expect(find(".grid button")).to_have_count(14)
+    find(".refresh").click()
     expect(find(".empty")).to_be_visible()
     # Fresh page with a legacy cache, malformed cloud result and a deep link.
     cached = json.dumps(dict(TRIP, photos=PHOTOS))
@@ -110,9 +114,10 @@ def check(browser, width, height):
     }""", cached)
     responses.append({})
     page.goto(URL + "?legacy#day-2", wait_until="networkidle")
-    expect(find("h3")).to_have_text("水族館 & 南部探索")
-    expect(find(".timeline .grid button")).to_have_count(1)
-    find(".timeline .grid button").click()
+    expect(find(".pin")).to_have_count(4)
+    find("nav a").last.click()
+    expect(find(".grid button")).to_have_count(2)
+    find(".grid button").first.click()
     expect(find("dialog p")).to_have_text("測試二")
     page.keyboard.press("Escape")
     assert page.evaluate("localStorage.getItem('okinawa-data-v5')") == cached

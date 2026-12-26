@@ -1,12 +1,7 @@
-# 島嶼手記技術說明
+# 沖繩小島技術說明
 
-## 閱讀流程
+Vue 3、Pinia、Vite。App.vue 在小島與 #album 間切換，GSAP 與 Lenis 僅在允許動態的桌機按需載入。相機座標需配合 public/journal/island.webp 和 pocket.webp 兩種構圖。更換風景順序後請一併檢查四個地標與 tests/journal.py。
 
-Vue 3 搭配 Pinia。App.vue 使用網址片段切換頁面，讓 GitHub Pages 子路徑支援日期和相簿直達。DayView 只排序活動副本，Album 和 Viewer 共用照片格式。原生 dialog 管理焦點和 Escape，VueUse 處理觸控及放映計時。桌機精細指標且允許動態時才載入本機 GSAP、Lenis。
+Album.vue 分類顯示家族照片、小島風景與景點圖庫，每次載入 12 張。Viewer.vue 使用原生 dialog、VueUse 觸控及放映計時。設計變數位於 src/styles/variables.css。
 
-## 相容性
-
-- data.json 為本機行程，scenery.json 依活動 id 保留舊版配圖。雲端資料沿用 trip、days[].activities[] 與 photos[]，照片支援 url、caption、author、ts、從零開始的 dayIndex。-1 為不指定日期。
-- useCloudSync.js 僅讀取資料，優先讀 okinawa-journal-v1，其次讀舊版 okinawa-data-v5，再使用內建行程。正式版 GET 驗證成功後只更新新版快取。無需遷移，舊資料與原始照片不變。
-- 替換示意封面時保留 public/journal 的 coast.webp、mobile.webp 及 day1.webp 至 day5.webp 檔名，並同步更新圖說、替代文字與示意圖註記。私人照片須另行確認授權與存取控制。
-- 沿用暖紙色、海洋色與朱紅色系。設計變數位於 src/styles/variables.css，窄螢幕底部導覽預留安全區。
+正式版只讀原 GAS，取得資料失敗時繼續顯示本機內容。先讀 okinawa-journal-v1，再讀舊快取 okinawa-data-v5。仍支援 photos 與 days[].activities[].imageUrl。原始 data.json 保留，無須遷移。請勿直接加入私人照片到公開儲存庫。
