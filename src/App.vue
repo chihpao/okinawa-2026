@@ -129,7 +129,7 @@ watch(album, async () => {
             <Play fill="currentColor" :size="20" />回憶放映
           </button>
           <span
-            ><Hand :size="16" />{{ fallback ? '3D 不可用，點相機看照片' : '靠近地標看照片' }}</span
+            ><Hand :size="16" />{{ fallback ? '3D 不可用，點相機看照片' : '滑動畫面轉視角' }}</span
           >
         </div>
       </template>

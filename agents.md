@@ -41,3 +41,7 @@ GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，
 ## 3D 風獅爺
 
 首頁優先使用 Three.js，僅 WebGL 不可用時顯示插畫。測試需涵蓋鍵盤、雙指移動跳躍及備援相簿。
+
+## 視角及跑步
+
+維護相機時同步測試觸控滑動、指南針回正、加速及地標互動。

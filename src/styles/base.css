@@ -762,7 +762,7 @@ dialog p {
   box-shadow: none;
 }
 .game span:after {
-  content: ' · WASD 移動 / 空白鍵跳躍';
+  content: ' · WASD 移動 · Shift 加速 · 空白鍵跳躍';
 }
 @media (pointer: coarse), (max-width: 760px) {
   .game span:after {
@@ -818,5 +818,52 @@ dialog p {
   .game .play {
     min-height: 38px;
     font-size: 14px;
+  }
+}
+.boost,
+.reset {
+  position: absolute;
+  background: var(--paper-1);
+  border: var(--stroke);
+  box-shadow: var(--shadow);
+  border-radius: 50%;
+  width: 66px;
+  height: 66px;
+  right: calc(6% + 13px);
+  bottom: calc(6% + 109px);
+  font-weight: 900;
+  flex-direction: column;
+  gap: 0;
+  touch-action: manipulation;
+  user-select: none;
+}
+.boost[aria-pressed='true'] {
+  background: var(--sun);
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.reset {
+  left: calc(6% + 38px);
+  width: 44px;
+  height: 44px;
+  bottom: calc(6% + 133px);
+}
+.world {
+  cursor: grab;
+}
+.world:active {
+  cursor: grabbing;
+}
+@media (max-width: 760px), (max-height: 550px) {
+  .boost {
+    width: 56px;
+    height: 56px;
+    right: calc(4% + 8px);
+    bottom: calc(6% + 85px);
+    font-size: 13px;
+  }
+  .reset {
+    left: calc(3% + 24px);
+    bottom: calc(6% + 104px);
   }
 }

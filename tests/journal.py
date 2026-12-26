@@ -60,12 +60,21 @@ def check(browser, width, height):
     assert position()[2]==5
     if mobile:
         session=page.context.new_cdp_session(page)
+        for event, points in [("touchStart", [{"x":70,"y":320}]),("touchMove",[{"x":265,"y":285}]),("touchEnd",[])]:
+            session.send("Input.dispatchTouchEvent", {"type":event,"touchPoints":points})
+        page.wait_for_function("Math.abs(+document.querySelector('canvas').dataset.yaw)>1")
+        find(".reset").tap()
+        expect(find("canvas")).to_have_attribute("data-yaw","0.000",timeout=15000)
+        find(".boost").tap()
+        expect(find("canvas")).to_have_attribute("data-running","true",timeout=15000)
         box=find(".stick").bounding_box()
         finger={"id":1,"x":box["x"]+box["width"]/2,"y":box["y"]+8}
         jump=find(".jump").bounding_box()
         session.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[finger]})
         session.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[finger,{"id":2,"x":jump["x"]+34,"y":jump["y"]+32}]})
     else:
+        page.keyboard.down("Shift")
+        expect(find("canvas")).to_have_attribute("data-running","true",timeout=15000)
         page.keyboard.down("w")
         page.keyboard.press("Space")
     page.wait_for_function("Number(document.querySelector('canvas').dataset.position.split(',')[1]) > 0.2",timeout=8000)
@@ -74,6 +83,7 @@ def check(browser, width, height):
         session.send("Input.dispatchTouchEvent", {"type":"touchEnd","touchPoints":[]})
     else:
         page.keyboard.up("w")
+        page.keyboard.up("Shift")
     assert position()[2]<0
     find(".visit").click()
     expect(find("dialog p")).to_have_text("首里城")

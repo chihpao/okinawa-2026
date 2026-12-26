@@ -9,3 +9,7 @@ Album.vue 分類顯示家族照片、小島風景與景點圖庫，每次載入 
 ## 3D 探索模式
 
 World.vue 管理鍵盤、觸控與 WebGL 失效時的插畫備援。island.js 使用 Three.js 幾何模型、共用材質與實例化場景，卸載時釋放 GPU 資源。新增地標時同步調整場景座標與 App.vue 的照片入口。
+
+## 探索操作
+
+World.vue 使用 Pointer Capture 區分搖桿與轉向觸點。水平滑動繞角色旋轉，垂直控制俯仰。加速鍵為手機切換、桌機 Shift 按住。island.js 僅首次渲染靜態陰影，動態角色使用接觸陰影。

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { ArrowBigUp, Camera } from '@lucide/vue'
+import { ArrowBigUp, Camera, Zap, Compass } from '@lucide/vue'
 defineProps({ pins: Array })
 const emit = defineEmits(['fallback', 'visit'])
 const canvas = ref(),
@@ -13,7 +13,30 @@ let pointer,
   dispose,
   alive = true
 const held = (...codes) => Number(codes.some((k) => keys.has(k)))
+let orbit = null
+const boost = ref(false)
+function rotateStart(e) {
+  if (orbit) return
+  canvas.value.setPointerCapture(e.pointerId)
+  orbit = { id: e.pointerId, x: e.clientX, y: e.clientY }
+}
+function rotate(e) {
+  if (orbit?.id !== e.pointerId) return
+  control.yaw -= ((e.clientX - orbit.x) * 5) / canvas.value.clientWidth
+  control.pitch = Math.max(
+    -0.12,
+    Math.min(0.52, control.pitch - ((e.clientY - orbit.y) * 1.6) / canvas.value.clientHeight),
+  )
+  orbit.x = e.clientX
+  orbit.y = e.clientY
+}
+function resetView() {
+  control.yaw = control.pitch = 0
+}
 const control = {
+  yaw: 0,
+  pitch: 0,
+  running: () => boost.value || held('ShiftLeft', 'ShiftRight'),
   near,
   jump: false,
   axis: () => [
@@ -40,6 +63,8 @@ function start(e) {
 }
 function clear() {
   keys.clear()
+  orbit = null
+  boost.value = false
   release()
   control.jump = false
 }
@@ -49,6 +74,8 @@ function visit() {
 }
 useEventListener(window, 'keydown', (e) => {
   if (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return
+  if (e.code === 'KeyR') resetView()
+  if (e.code.startsWith('Shift')) keys.add(e.code)
   if (e.code === 'KeyE' && near.value >= 0 && !e.repeat) visit()
   if (!/^(Arrow(Up|Down|Left|Right)|Key[WASD]|Space)$/.test(e.code)) return
   if (e.code === 'Space' && e.target.closest('button,a')) return
@@ -82,11 +109,20 @@ onUnmounted(() => {
   <canvas
     ref="canvas"
     class="world"
+    @pointerdown.prevent="rotateStart"
+    @pointermove="rotate"
+    @lostpointercapture="orbit = null"
     aria-label="風獅爺探索沖繩小島"
     @webglcontextlost="emit('fallback')"
   />
   <div v-if="!ready" class="loading">正在登島…</div>
   <template v-else>
+    <button class="boost" :aria-pressed="boost" @click="boost = !boost">
+      <Zap fill="currentColor" />加速
+    </button>
+    <button class="reset" aria-label="視角回正" title="視角回正 (R)" @click="resetView">
+      <Compass />
+    </button>
     <div
       class="stick"
       aria-label="移動搖桿"

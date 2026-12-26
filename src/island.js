@@ -16,6 +16,36 @@ export function createWorld(canvas, control) {
   const sun = new T.DirectionalLight(0xfff4da, 2.1)
   sun.position.set(-6, 10, 6)
   scene.add(sun)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  Object.assign(sun.shadow.camera, {
+    left: -14,
+    right: 14,
+    top: 14,
+    bottom: -14,
+    near: 0.1,
+    far: 40,
+  })
+  sun.shadow.normalBias = 0.028
+  const sky = new T.Mesh(
+    new T.SphereGeometry(92, 40, 20),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      vertexShader: `
+    varying float h;
+    void main(){h=position.y/92.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+  `,
+      fragmentShader: `
+    varying float h;
+    void main(){gl_FragColor=vec4(mix(vec3(.77,.95,1.),vec3(.01,.54,.97),smoothstep(-.06,.24,h)),1.);}
+  `,
+    }),
+  )
+  scene.add(sky)
   const shapes = [
     new T.SphereGeometry(1, 16, 12),
     new T.BoxGeometry(),
@@ -41,9 +71,27 @@ export function createWorld(canvas, control) {
   const ball = (p, ...a) => part(p, 0, ...a),
     box = (p, ...a) => part(p, 1, ...a),
     tube = (p, ...a) => part(p, 2, ...a)
-  tube(scene, 0x0abed2, 0, -0.56, 0, 90, 0.2)
-  tube(scene, 0x65e9e0, 0, -0.45, 0, 13, 0.04, 10)
-  tube(scene, 0xffffed, 0, -0.43, 0, 11.65, 0.05, 9.12)
+  const ocean = new T.Mesh(
+    new T.PlaneGeometry(170, 170),
+    new T.ShaderMaterial({
+      uniforms: { clock: { value: 0 } },
+      vertexShader: `varying vec2 p;
+    void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 p;uniform float clock;
+    void main(){
+      float r=length(p*vec2(.78,1.));
+      vec2 uv=p*3.+sin(p.yx*2.+clock)*.5;
+      float a=sin(uv.x+clock)+cos(uv.y-clock)+sin(uv.x+uv.y*.8);
+      vec3 col=mix(vec3(.08,.94,.85),vec3(.005,.4,.86),smoothstep(9.,27.,r+a));
+      col+=.2*smoothstep(1.7,2.7,a)+.36*pow(abs(cos(a*2.)),26.)*(1.-smoothstep(10.,20.,r));
+      col=mix(col,vec3(.94,1.,1.),1.-smoothstep(9.,9.4,r+.12*a));
+      gl_FragColor=vec4(mix(col,vec3(.71,.93,1.),smoothstep(32.,75.,r)),1.);
+    }`,
+    }),
+  )
+  ocean.rotation.x = -Math.PI / 2
+  ocean.position.y = -0.42
+  scene.add(ocean)
   tube(scene, 0xffdb91, 0, -0.35, 0, 11.5, 0.7, 9)
   tube(scene, 0x88ce4a, 0, 0.01, -2.7, 9, 0.04, 5.7)
   const waves = group(scene)
@@ -61,19 +109,22 @@ export function createWorld(canvas, control) {
       0.055,
     )
   }
-  for (let i = -5; i <= 5; i++) {
-    for (let j = 0; j < 5; j++)
+  for (let i = 0; i < 18; i++) {
+    const a = (i * tau) / 18
+    const cloud = group(scene, 32 * Math.sin(a), 5.6 + Math.sin(i * 4), 32 * Math.cos(a))
+    cloud.rotation.y = a
+    for (let j = 0; j < 12; j++)
       ball(
-        scene,
+        cloud,
         0xffffff,
-        i * 8 + j,
-        5 + Math.sin(i * 4) + Math.sin(j * 0.8) * 1.3,
-        -25 - (i % 3),
-        2,
-        1.2,
-        2,
+        Math.sin(j * 37) * 4,
+        Math.cos(j * 7 + i) * 1.55,
+        Math.cos(j),
+        1.6,
+        1.1 + (j % 3) * 0.42,
+        1.7,
       )
-    ball(scene, 0x459fa0, i * 8, 0, -32, 6, 1.4 + Math.cos(i * 5), 4)
+    ball(scene, 0x339ca4, 39 * Math.sin(a), -0.4, 39 * Math.cos(a), 6, 1.5 + Math.sin(i), 5)
   }
   // Soft contact patches stay inexpensive on mobile GPUs.
   for (const [x, z, r] of [
@@ -128,12 +179,28 @@ export function createWorld(canvas, control) {
     box(palace, red, 0, y + 1.76, 0, w * 0.85, 0.12, 1.87)
     for (const side of [-1, 1]) ball(palace, yellow, side * w * 0.4, y + 1.91, 0, 0.14)
   }
+  for (const side of [-1, 1]) {
+    box(palace, red, side * 1.78, 1, 1.24, 1.5, 0.075, 0.09)
+    for (let i = 0; i < 7; i++)
+      box(palace, red, side * (1.1 + i * 0.22), 0.86, 1.24, 0.055, 0.36, 0.055)
+    for (let i = 0; i < 4; i++)
+      box(palace, cream, side * (1.15 + i * 0.41), 0.49, 1.3, 0.38, 0.22, 0.09)
+  }
   const tower = group(scene, -6.2, 0, -4.7)
   for (let i = 0; i < 5; i++)
     tube(tower, i % 2 ? red : cream, 0, 0.37 + i * 0.74, 0, 0.86 - i * 0.06, 0.75)
   tube(tower, dark, 0, 3.75, 0, 0.85, 0.15)
   tube(tower, yellow, 0, 4.2, 0, 0.54, 0.8)
   part(tower, 4, red, 0, 4.95, 0, 0.79, 0.84)
+  for (let i = 0; i < 12; i++) {
+    const a = (tau * i) / 12
+    tube(tower, dark, Math.cos(a) * 0.77, 4, Math.sin(a) * 0.77, 0.022, 0.5)
+  }
+  const railing = new T.Mesh(new T.TorusGeometry(0.77, 0.035, 6, 32), materials.get(dark))
+  railing.rotation.x = Math.PI / 2
+  railing.position.y = 4.23
+  tower.add(railing)
+  for (let j = 0; j < 3; j++) box(tower, dark, 0, 0.59 + j * 1.17, 0.83 - j * 0.1, 0.17, 0.27, 0.06)
   const wheel = group(scene, 6, 2.55, -5)
   for (const side of [-1, 1])
     box(scene, cream, 6 + side * 0.47, 1.3, -5, 0.2, 2.95, 0.2).rotation.z = side * 0.36
@@ -156,8 +223,21 @@ export function createWorld(canvas, control) {
     for (let j = 0; j < 8; j++) {
       const branch = group(p, 0, 2.5, 0)
       branch.rotation.y = (j * tau) / 8
-      ball(branch, j % 2 ? 0x36ae48 : 0x078d57, 0.73, 0, 0, 0.92, 0.18, 0.35).rotation.z =
-        j % 2 ? 0.33 : -0.42
+      for (let k = 0; k < 6; k++) {
+        const t = k / 5
+        const leaf = ball(
+          branch,
+          j % 2 ? 0x60c03a : 0x099b4a,
+          0.16 + t * 1.45,
+          0.18 + Math.sin(t * 3) * 0.32 - t * (j % 2 ? 0.28 : 0.8),
+          0,
+          0.27,
+          0.075,
+          0.11 + 0.22 * Math.sin(t * 3),
+        )
+        leaf.rotation.z = 0.5 - t * 1.3
+        leaf.rotation.x = 0.4
+      }
     }
     ball(p, 0x935023, 0.15, 2.21, 0.16, 0.23)
   }
@@ -226,9 +306,73 @@ export function createWorld(canvas, control) {
   box(sign, 0x098397, 0, 1, 0.075, 0.74, 0.072, 0.03)
   for (const side of [-1, 1])
     box(sign, 0x098397, 0.28, 1 + side * 0.076, 0.08, 0.28, 0.08, 0.03).rotation.z = -side * 0.65
+  for (const side of [-1, 1]) {
+    ball(head, 0xff773c, side * 0.385, -0.08, 0.405, 0.088, 0.05, 0.04)
+    ball(head, cream, side * 0.49, 0.51, 0.11, 0.075, 0.125, 0.06)
+    for (let i = 0; i < 6; i++) {
+      const a = (i * tau) / 6
+      ball(head, mane, side * 0.53 + Math.cos(a) * 0.074, -0.15 + Math.sin(a) * 0.074, 0.183, 0.048)
+    }
+  }
+  const dust = Array.from({ length: 8 }, () => ball(hero, 0xffebb8, 0, 0, 0, 0.08))
   const shade = ball(scene, 0x885529, 0, 0.057, 5, 0.65, 0.01, 0.43)
   shade.material.transparent = true
   shade.material.opacity = 0.34
+  // Beach parasols and picnic chairs
+  for (const side of [-1, 1]) {
+    const hut = group(scene, side * 5.1, 0, 2.1)
+    tube(hut, cream, 0, 0.94, 0, 0.04, 1.9)
+    for (let j = 0; j < 12; j++) {
+      const leaf = group(hut, 0, 1.78, 0)
+      leaf.rotation.y = (j * tau) / 12
+      ball(
+        leaf,
+        j % 2 ? cream : side > 0 ? red : yellow,
+        0.55,
+        0,
+        0,
+        0.72,
+        0.115,
+        0.316,
+      ).rotation.z = -0.35
+    }
+    for (const x of [-0.5, 0.5]) {
+      box(hut, cream, x, 0.21, 0.7, 0.56, 0.09, 1.1)
+      box(hut, 0x23a8db, x, 0.24, 0.7, 0.25, 0.07, 1.12)
+      for (const z of [0.3, 1]) box(hut, 0xbd7044, x, 0.12, z, 0.5, 0.24, 0.08)
+    }
+    for (let i = 0; i < 5; i++) {
+      const flower = group(scene, side * (2.6 + i * 0.44), 0.23, 5.4 + i * 0.14)
+      for (let j = 0; j < 5; j++) {
+        const a = (tau * j) / 5
+        ball(
+          flower,
+          i % 2 ? 0xff4526 : 0xff9c12,
+          Math.cos(a) * 0.13,
+          Math.sin(a) * 0.13,
+          0,
+          0.12,
+          0.12,
+          0.08,
+        )
+        ball(flower, 0x198944, Math.cos(a) * 0.18, -0.13, Math.sin(a) * 0.18, 0.18, 0.14, 0.16)
+      }
+      ball(flower, yellow, 0, 0, 0.08, 0.066)
+    }
+  }
+  const van = group(scene, -2.68, 0.06, -1.85)
+  van.rotation.y = -0.53
+  box(van, yellow, 0, 0.54, 0, 1.55, 0.66, 0.88)
+  box(van, 0x295479, 0, 0.99, 0, 1.47, 0.42, 0.81)
+  box(van, cream, 0, 1.22, 0, 1.57, 0.1, 0.94)
+  for (const x of [-0.52, 0.52]) {
+    box(van, cream, x, 0.99, 0, 0.06, 0.44, 0.86)
+    for (const z of [-0.43, 0.43]) {
+      ball(van, dark, x, 0.23, z, 0.23, 0.23, 0.099)
+      ball(van, cream, x, 0.23, z * 1.16, 0.12, 0.12, 0.06)
+      ball(van, cream, 0.77, 0.49, z * 0.7, 0.065, 0.104, 0.104)
+    }
+  }
   // Batch immobile scenery, sharing geometry across repeated details.
   scene.updateMatrixWorld()
   const batches = new Map()
@@ -250,6 +394,12 @@ export function createWorld(canvas, control) {
     })
     scene.add(batch)
   }
+  scene.traverse((o) => {
+    if (!o.isMesh || o === sky || o === ocean) return
+    o.receiveShadow = true
+    o.castShadow = o !== shade
+  })
+  hero.traverse((o) => (o.castShadow = false))
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let last = performance.now(),
     speed = 0,
@@ -277,9 +427,9 @@ export function createWorld(canvas, control) {
     if (!reduced.matches) time += dt
     const [dx, dz] = control.axis()
     const stride = Math.min(1, Math.hypot(dx, dz)),
-      distance = dt * 4.5 * stride
+      distance = dt * (control.running() ? 8.7 : 4.5) * stride
     if (stride) {
-      const angle = Math.atan2(dx, dz)
+      const angle = Math.atan2(dx, dz) + control.yaw
       hero.rotation.y +=
         Math.atan2(Math.sin(angle - hero.rotation.y), Math.cos(angle - hero.rotation.y)) *
         Math.min(dt * 16, 1)
@@ -294,16 +444,38 @@ export function createWorld(canvas, control) {
     pos.y = Math.max(0.06, pos.y + speed * dt)
     if (pos.y === 0.06) speed = 0
     legs.forEach((leg, i) => (leg.rotation.x = [1, -1, -1, 1][i] * Math.sin(step) * 0.64 * stride))
-    body.position.y = Math.abs(Math.sin(step)) * 0.07 * stride
+    body.position.y = Math.abs(Math.sin(step)) * (control.running() ? 0.135 : 0.07) * stride
+    body.rotation.x = control.running() && stride ? 0.13 : 0
     head.rotation.z = 0.035 * Math.sin(time * 2)
+    dust.forEach((p, i) => {
+      p.visible = !!stride && control.running() && !reduced.matches && pos.y <= 0.06
+      const t = (step * 0.11 + i / 8) % 1
+      p.position.set((i % 2 ? 1 : -1) * (0.18 + t * 0.25), 0.04 + t * 0.35, -0.36 - t * 0.91)
+      p.scale.setScalar(0.13 * (1 - t))
+    })
     shade.position.set(pos.x, 0.057, pos.z)
     wheel.rotation.z = time * 0.16
     cabins.forEach((car) => (car.rotation.z = -wheel.rotation.z))
     shark.position.y = -0.13 + 0.08 * Math.sin(time * 2)
 
     const portrait = camera.aspect < 0.85
-    camera.position.set(pos.x * 0.92, portrait ? 5.5 : 4.35, pos.z + (portrait ? 7.9 : 7.3))
-    camera.rotation.x = portrait ? -0.26 : -0.29
+    const radius = portrait ? 9.35 : 8.45
+    // Lift the view over the castle when looking back toward the beach.
+    const clearance =
+      Math.max(0, -Math.cos(control.yaw)) * Math.max(0, Math.min(1, (3 - pos.z) / 5))
+    const tilt = Math.max(control.pitch, clearance * 0.78 - 0.12)
+    const elevation = (portrait ? 0.6 : 0.55) + tilt
+    const back = radius * Math.cos(elevation)
+    camera.position.set(
+      pos.x + Math.sin(control.yaw) * back,
+      radius * Math.sin(elevation),
+      pos.z + Math.cos(control.yaw) * back,
+    )
+    camera.rotation.set(-(portrait ? 0.3 : 0.29) - tilt, control.yaw, 0, 'YXZ')
+    sky.position.copy(camera.position)
+    ocean.material.uniforms.clock.value = time
+    canvas.dataset.yaw = control.yaw.toFixed(3)
+    canvas.dataset.running = String(!!control.running())
     const distances = [
       [-6, -3],
       [0, -3],
@@ -323,6 +495,9 @@ export function createWorld(canvas, control) {
       o.geometry?.dispose()
     })
     materials.forEach((m) => m.dispose())
+    sky.material.dispose()
+    ocean.material.dispose()
+    sun.shadow.dispose()
     renderer.dispose()
   }
 }
