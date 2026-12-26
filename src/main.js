@@ -4,7 +4,6 @@ import App from './App.vue'
 
 import './styles/variables.css'
 import './styles/base.css'
-import './styles/animations.css'
 
 const app = createApp(App)
 const pinia = createPinia()

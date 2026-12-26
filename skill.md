@@ -1,42 +1,12 @@
-# 技術技能 (Technical Skills)
+# 島嶼手記技術說明
 
-本專案經過架構重構，現採用 Vue 3 + Vite 的現代前端技術棧。
+## 閱讀流程
 
-## 1. 雲端資料同步機制 (Pinia + Composable)
-- 使用 Google Apps Script REST API 作為後端儲存。
-- `useCloudSync.js` 負責封裝同步邏輯，並與 `tripStore` 結合。
-- Debounce 機制：編輯或新增資料時，等待短暫時間內無其他操作才發送同步請求。
-- 自動輪詢機制：定時發送 GET 請求取得最新資料，並比對 hash 判斷是否需要更新 UI。
+Vue 3 搭配 Pinia。App.vue 使用網址片段切換頁面，讓 GitHub Pages 子路徑支援日期和相簿直達。DayView 只排序活動副本，Album 和 Viewer 共用照片格式。原生 dialog 管理焦點和 Escape，VueUse 處理觸控及放映計時。桌機精細指標且允許動態時才載入本機 GSAP、Lenis。
 
-## 2. Composables 組合式邏輯模組
-- `useCloudSync.js`：發送 GET/POST 到 GAS 後端，並處理解析、防抖與資料寫入。
-- `useCountdown.js`：計算距離沖繩之旅開跑的剩餘天、時、分、秒，支援即時響應式更新。
-- `useMotion.js`：封裝 Lenis 平滑滾動與 GSAP 頁面視差/微動態淡入效果。
-- `useToast.js`：全域通知提示 (Toast Notice) 觸發器。
+## 相容性
 
-## 3. 元件化與狀態管理 (Vue SFC & Pinia)
-- **Pinia Stores**：
-  - `trip.js`：負責行程資料 (Trip/Days/Activities) 的讀取、新增、編輯、刪除、跨日搬移與排序。
-  - `ui.js`：負責全局視圖狀態 (View Mode, Active Day 選擇, 導覽列隱藏/顯示)。
-- **SFC 組件結構**：
-  - `components/home/`：Hero 區塊 (`HeroSection`), 倒數計時卡片 (`DayFrame`), 膠捲亮點展示 (`FilmStrip`), 沖繩天氣與旅遊助手 Widget (`WeatherEmergencyWidget`)。
-  - `components/layout/`：頂部列 (`TopBar`), 底部導覽 (`BottomNav`), 返回頂部按鈕 (`BackToTop`)。
-  - `components/modals/`：行程編輯/新增彈窗 (`ActivityModal`), 刪除確認框 (`DeleteModal`), 相簿燈箱 Modal (`PhotoGalleryModal`), 緊急自駕指南 Modal (`EmergencyModal`)。
-  - `components/schedule/`：每日行程總覽 (`DayView`), 單項活動卡片 (`ActivityCard` 含圖片預覽與 Emoji 類別 Badge)。
-  - `components/ui/`：天數切換標籤 (`DayChips`), 翻牌數字動畫 (`FlipNumber`), 全頁載入器 (`PageLoader`), 提示訊息容器 (`ToastContainer`)。
-
-## 4. 行動端體驗最佳化
-- **Mobile-first**：以行動裝置優先，再透過 `min-width` 設定大螢幕樣式。
-- **膠捲排版**：精準使用 `flex: 1 1 0` 與 `gap` 計算，確保手機與電腦皆完美平分 5 個相機膠捲不跑版。
-- **Auto-hide 導覽列**：精準判斷 `scroll delta`，往下捲動隱藏、往上捲動顯示，提升可視範圍。
-- **Native Events**：使用 Vue `@click.stop` 完全避免舊版 Vanilla JS `innerHTML` 造成的事件遺失 bug。
-
-## 5. 動畫與視覺
-- GSAP + Lenis：提供視差滾動與平滑的頁面捲動體驗。
-- CSS 變數：Design Tokens 統一定義於 `variables.css`，方便維護及主題擴充。
-
-
-
-## 2026-12-22 倉庫位置
-
-GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，Pages 路徑為 `/okinawa-2026/`，自訂網域維持 https://okinawa.chihpao.com/ 。
+- data.json 為本機行程，scenery.json 依活動 id 保留舊版配圖。雲端資料沿用 trip、days[].activities[] 與 photos[]，照片支援 url、caption、author、ts、從零開始的 dayIndex。-1 為不指定日期。
+- useCloudSync.js 僅讀取資料，優先讀 okinawa-journal-v1，其次讀舊版 okinawa-data-v5，再使用內建行程。正式版 GET 驗證成功後只更新新版快取。無需遷移，舊資料與原始照片不變。
+- 替換示意封面時保留 public/journal 的 coast.webp、mobile.webp 及 day1.webp 至 day5.webp 檔名，並同步更新圖說、替代文字與示意圖註記。私人照片須另行確認授權與存取控制。
+- 沿用暖紙色、海洋色與朱紅色系。設計變數位於 src/styles/variables.css，窄螢幕底部導覽預留安全區。

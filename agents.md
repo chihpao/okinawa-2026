@@ -29,3 +29,7 @@
 ## 2026-12-22 倉庫位置
 
 GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，Pages 路徑為 `/okinawa-2026/`，自訂網域維持 https://okinawa.chihpao.com/ 。
+
+## 島嶼手記閱覽版
+
+本版已移除規劃、倒數與寫入功能，上方舊版開發紀錄中的倒數及上傳規則僅適用於歷史版本。請保留舊版快取與雲端資料，以本機模擬回應驗證。修改後依 README.md 重建 docs 並執行 tests/journal.py。僅在取得明確授權後才部署或合併。

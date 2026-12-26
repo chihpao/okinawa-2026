@@ -1,48 +1,21 @@
-# ☀ 8月沖繩輕旅（Okinawa Trip Planner）
+# 島嶼手記 · 沖繩 2026
 
-沖繩五天四夜 *家族旅行行程共筆*
+一家人的五天四夜。從封面選一天，查看景點、航班時間、備註和地圖。手機可左右滑動篇章，底部導覽可隨時回到首頁、每日行程或旅行相簿。
 
-🔗 **https://chihpao.github.io/okinawa-2026/**
+- 分享特定日期可在網址後加上 `#day-2` 等日期序號，相簿使用 `#album`。
+- 點照片可以放大，用左右滑動或方向鍵換圖，按 Esc 關閉。回憶放映每五秒換一張，沒有家族照片時先播放篇章封面。
+- 本版供家人唯讀閱覽，已移除行程規劃、倒數、上傳及刪除。家族照片仍從原有資料來源取得。
 
-## 主要特色
+## 開發與檢查
 
-### Vue 3 現代化架構
-- 採用 Vue 3 (Composition API) + Vite 建置，提供極速的開發與載入體驗。
-- 透過 Pinia 進行狀態管理，將 UI 狀態與商業邏輯完美解耦。
-- 零後端架構：透過 Google Apps Script REST API 實現雲端資料同步，無需自建伺服器。
-- 智慧節流：防抖 (Debounce) 寫入防止頻繁呼叫、定時輪詢更新。
+使用 Node.js 24 和 npm，在專案根目錄執行 `npm ci` 及 `npm run dev`。開發版只讀本機行程及瀏覽器快取。可用全新瀏覽器設定檔測試，避免混用個人快取。
 
-### 高質感 Mobile-first 設計
-- **深色優先**：精選配色系統——朱紅 `#C84B2F`、海藍 `#1F8C78`、琥珀 `#C9903D`
-- 毛玻璃質感卡片 + GSAP / Lenis 平滑滾動與微動態效果。
-- 響應式設計完美適配手機與桌面裝置，專為手機優化操作手感。
+`npm run build` 會重建 GitHub Pages 使用的 `docs/`。以 `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` 啟動成品後，先由另一終端執行 `python tests/journal.py`。測試需要 Python Playwright 與 Chromium，可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 準備。測試會攔截所有非本機請求。可將 SHOTS 設為已存在的目錄來儲存截圖。
 
-### 完整 CRUD 功能
-- 支援新增活動、即時編輯 / 刪除操作。
-- 支援跨日行程搬移。
-- Bottom Sheet Modal 表單 / 確認對話框設計。
+正式版在開啟頁面及手動更新時向原 Google Apps Script 讀取資料。無法連線時可繼續閱讀本機內容。GitHub Pages 仍使用 main 的 /docs，本分支不觸發部署。
 
-## 本地開發
+## 照片與隱私
 
-**啟動開發伺服器**：
-```bash
-npm install
-npm run dev
-```
+封面與五張篇章圖是 AI 生成的示意風景。原始海岸照保留於 `public/assets/hero.jpg`。Allison 手寫字型使用 OFL 授權，授權文件在 `public/journal/OFL.txt`。舊版景點配圖沿用外部網址，可用性取決於來源網站。
 
-**建置生產版本**：
-```bash
-npm run build
-```
-
-## 技術棧
-- Vue 3 + Vite + Pinia
-- CSS3 (Vanilla CSS, CSS Variables)
-- GSAP + Lenis (平滑動畫)
-- Google Apps Script API (REST Backend)
-- GitHub Pages (靜態部署)
-
-## 📁 專案文件與長期記憶
-- [`agents.md`](./agents.md)：AI 協作開發規範與長期記憶日誌（每次協作自動載入）。
-- [`skill.md`](./skill.md)：技術架構細節、Composables 模組與組件結構手冊。
-
+此儲存庫與 Pages 為公開環境。唯讀介面和 noindex 都不提供存取控制。分享私人照片前，請確認相簿來源和網站的閱覽權限。請勿將私人照片直接提交到公開儲存庫。

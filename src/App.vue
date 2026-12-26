@@ -1,200 +1,151 @@
-<template>
-  <div :class="{ 'day-mode': uiStore.viewMode === 'day' }">
-    <PageLoader />
-    <TopBar @go-home="uiStore.goHome()" />
-
-    <main id="scheduleContainer">
-      <Transition name="page">
-        <div v-if="uiStore.viewMode === 'home'">
-          <HeroSection @open-gallery="isPhotoGalleryModalVisible = true" />
-        </div>
-        <div v-else class="day-stack" :key="`day-${uiStore.activeDay}`">
-          <DayView
-            v-if="activeDayData"
-            :key="uiStore.activeDay"
-            :day="activeDayData"
-            :day-index="uiStore.activeDay"
-            :is-active="true"
-            @edit="openEditModal"
-            @delete="openDeleteModal"
-          />
-        </div>
-      </Transition>
-
-      <FilmStrip v-if="tripStore.days.length" />
-    </main>
-
-    <BottomNav @add="openAddModal" />
-    <BackToTop />
-    <ToastContainer />
-
-    <ActivityModal
-      :visible="isActivityModalVisible"
-      :edit-id="editingActivityId"
-      :edit-day-index="editingDayIndex"
-      @close="closeActivityModal"
-      @save="onSaveActivity"
-    />
-
-    <DeleteModal
-      :visible="isDeleteModalVisible"
-      @close="closeDeleteModal"
-      @confirm="onConfirmDelete"
-    />
-
-    <PhotoGalleryModal v-model="isPhotoGalleryModalVisible" />
-  </div>
-</template>
-
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useUiStore } from '@/stores/ui'
-import { useTripStore } from '@/stores/trip'
-import { useMotion } from '@/composables/useMotion'
-import { useToast } from '@/composables/useToast'
+import { computed, onMounted, ref, watch, nextTick } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import {
+  ArrowDown,
+  ArrowUpRight,
+  BookOpen,
+  House,
+  Images,
+  MapPin,
+  Play,
+  RefreshCw,
+} from '@lucide/vue'
+import { useTripStore, dayCover, number, dateLabel } from './stores/trip'
+import { useMotion } from './composables/useMotion'
+import DayView from './components/DayView.vue'
+import Album from './components/Album.vue'
+import Viewer from './components/Viewer.vue'
 
-import PageLoader from '@/components/ui/PageLoader.vue'
-import TopBar from '@/components/layout/TopBar.vue'
-import BottomNav from '@/components/layout/BottomNav.vue'
-import BackToTop from '@/components/layout/BackToTop.vue'
-import ToastContainer from '@/components/ui/ToastContainer.vue'
-import HeroSection from '@/components/home/HeroSection.vue'
-import FilmStrip from '@/components/home/FilmStrip.vue'
-import DayView from '@/components/schedule/DayView.vue'
-import ActivityModal from '@/components/modals/ActivityModal.vue'
-import DeleteModal from '@/components/modals/DeleteModal.vue'
-import PhotoGalleryModal from '@/components/modals/PhotoGalleryModal.vue'
-
-const uiStore = useUiStore()
-const tripStore = useTripStore()
-const motion = useMotion()
-const { showToast } = useToast()
-
-const isActivityModalVisible = ref(false)
-const isDeleteModalVisible = ref(false)
-const isPhotoGalleryModalVisible = ref(false)
-const editingActivityId = ref(null)
-const editingDayIndex = ref(0)
-
-const activeDayData = computed(() => tripStore.days[uiStore.activeDay] || null)
-
-onMounted(async () => {
-  uiStore.init()
-  motion.init()
-
-  try {
-    await tripStore.loadData(() => {
-      showToast('行程已從雲端更新')
-    })
-  } catch (err) {
-    showToast('資料載入失敗，請重新整理頁面。')
-  }
-
-  window.addEventListener('scroll', handleScroll, { passive: true })
+const store = useTripStore()
+const hash = ref(location.hash)
+const viewer = ref()
+const index = computed(() =>
+  Math.min(
+    Math.max(0, store.days.length - 1),
+    Math.max(0, Number(hash.value.match(/^#day-(\d+)$/)?.[1] || 1) - 1),
+  ),
+)
+const section = computed(() =>
+  hash.value === '#album' ? 'album' : hash.value.startsWith('#day-') ? 'day' : 'home',
+)
+const home = computed(() => section.value === 'home')
+const navigation = computed(() => [
+  { id: 'home', href: '#home', name: '首頁', icon: House },
+  { id: 'day', href: '#day-' + (index.value + 1), name: '每日行程', icon: BookOpen },
+  { id: 'album', href: '#album', name: '旅行相簿', icon: Images },
+])
+function showPhotos(...args) {
+  viewer.value.open(...args)
+}
+function play() {
+  viewer.value.open(store.family.length ? store.family : store.memories, 0, true)
+}
+useMotion()
+onMounted(() => store.refresh())
+useEventListener(window, 'hashchange', () => {
+  hash.value = location.hash
 })
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
+watch(hash, async () => {
+  await nextTick()
+  window.scrollTo(0, 0)
+  document.querySelector('main')?.focus({ preventScroll: true })
 })
-
-watch([isActivityModalVisible, isDeleteModalVisible, isPhotoGalleryModalVisible], (modals) => {
-  if (modals.some(Boolean)) {
-    motion.stopLenis()
-  } else {
-    motion.startLenis()
-  }
-})
-
-let ticking = false
-let lastY = 0
-
-function handleScroll() {
-  if (!ticking) {
-    requestAnimationFrame(() => {
-      const currentY = window.scrollY
-      const delta = currentY - lastY
-
-      if (uiStore.viewMode === 'day') {
-        if (delta > 10 && currentY > 140) {
-          uiStore.isNavHidden = true
-        } else if (delta < -5) {
-          uiStore.isNavHidden = false
-        }
-      } else {
-        uiStore.isNavHidden = false
-      }
-
-      uiStore.lastScrollY = currentY
-      lastY = currentY
-      ticking = false
-    })
-    ticking = true
-  }
-}
-
-function openAddModal() {
-  editingActivityId.value = null
-  editingDayIndex.value = uiStore.getSmartDefaultDay(tripStore.days.length)
-  isActivityModalVisible.value = true
-}
-
-function openEditModal(id, dayIndex) {
-  editingActivityId.value = id
-  editingDayIndex.value = dayIndex
-  isActivityModalVisible.value = true
-}
-
-function closeActivityModal() {
-  isActivityModalVisible.value = false
-}
-
-function onSaveActivity({ dayIndex, originalDayIndex, activityId, formData }) {
-  tripStore.editingDayIndex = dayIndex
-  tripStore.editingActivityId = activityId
-  tripStore.saveActivity(formData, originalDayIndex)
-
-  isActivityModalVisible.value = false
-  showToast('已儲存')
-
-  setTimeout(() => {
-    if (motion.ScrollTrigger.value) motion.ScrollTrigger.value.refresh()
-  }, 100)
-}
-
-function openDeleteModal(id, dayIndex) {
-  tripStore.requestDelete(id, dayIndex)
-  isDeleteModalVisible.value = true
-}
-
-function closeDeleteModal() {
-  tripStore.cancelDelete()
-  isDeleteModalVisible.value = false
-}
-
-function onConfirmDelete() {
-  tripStore.confirmDelete()
-  isDeleteModalVisible.value = false
-  showToast('已刪除')
-
-  setTimeout(() => {
-    if (motion.ScrollTrigger.value) motion.ScrollTrigger.value.refresh()
-  }, 100)
-}
 </script>
 
-<style>
-#scheduleContainer {
-  min-height: 100vh;
-  position: relative;
-}
+<template>
+  <header :class="{ overlay: home }">
+    <div class="wrap bar">
+      <a href="#home" class="brand" aria-label="島嶼手記首頁">
+        <svg viewBox="0 0 48 40" width="46" aria-hidden="true">
+          <circle cx="24" cy="14" r="10" fill="#f69061" />
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="M2 22Q8 17 16 22T31 22T46 22M4 28Q10 23 17 28T31 28T44 28M10 34Q13 32 19 35T33 34"
+          /></svg
+        >島嶼手記
+      </a>
+      <nav aria-label="主要導覽">
+        <a
+          v-for="link in navigation"
+          :key="link.id"
+          :href="link.href"
+          :aria-current="section === link.id ? 'page' : undefined"
+          @click="hash === link.href && window.scrollTo(0, 0)"
+        >
+          <component :is="link.icon" :size="22" />{{ link.name }}
+        </a>
+      </nav>
+      <button class="play" @click="play"><Play :size="14" fill="currentColor" />回憶放映</button>
+    </div>
+  </header>
 
-.day-stack { width: 100%; }
-
-.page-enter-active,
-.page-leave-active {
-  transition: opacity .5s var(--ease-out-quart), transform .5s var(--ease-out-quart);
-}
-.page-enter-from { opacity: 0; transform: translateY(16px); }
-.page-leave-to { opacity: 0; transform: translateY(-12px); }
-.page-leave-active { position: absolute; left: 0; right: 0; }
-</style>
+  <main tabindex="-1">
+    <template v-if="home">
+      <section class="cover">
+        <picture>
+          <source media="(max-width: 650px)" :srcset="'./journal/mobile.webp'" />
+          <img
+            :src="'./journal/coast.webp'"
+            alt="古宇利大橋與碧藍海灣的示意風景"
+            fetchpriority="high"
+          />
+        </picture>
+        <div class="wrap cover-inner">
+          <div class="cover-copy">
+            <div class="eyebrow">FAMILY TRAVEL JOURNAL</div>
+            <h1>沖繩<span lang="en">Okinawa</span></h1>
+            <div class="dates">{{ store.dates }} <i></i> 家族旅行</div>
+          </div>
+          <div class="cover-foot">
+            <button @click="$refs.chapters.scrollIntoView({ behavior: 'instant' })">
+              <span class="circle"><ArrowDown :size="18" /></span>往下探索
+            </button>
+            <span><MapPin :size="16" />古宇利大橋・沖繩</span>
+          </div>
+        </div>
+      </section>
+      <section ref="chapters" class="wrap chapters">
+        <div class="heading">
+          <h2>每日行程 <small>ITINERARY</small></h2>
+          <a v-if="store.days.length" href="#day-1">查看行程 <ArrowUpRight :size="18" /></a>
+        </div>
+        <div class="strip">
+          <a v-for="(day, i) in store.days" :key="day.date" :href="'#day-' + (i + 1)">
+            <img :src="dayCover(i)" alt="" loading="lazy" decoding="async" />
+            <span>DAY {{ number(i + 1) }}</span>
+            <div>
+              <b>{{ dateLabel(day.date) }} 週{{ day.dayOfWeek }}</b
+              >{{ day.subtitle || day.label }}
+            </div>
+          </a>
+        </div>
+        <p v-if="!store.days.length" class="empty">這趟旅程還沒有行程紀錄。</p>
+        <div class="heading album-link">
+          <h2>旅行相簿 <small>ALBUM</small></h2>
+          <a href="#album">瀏覽相簿 <ArrowUpRight :size="18" /></a>
+        </div>
+        <a href="#album" class="album-banner">
+          <img :src="'./journal/beach.webp'" loading="lazy" alt="沖繩海岸" />
+          <span>家族相簿 · {{ store.family.length }} 張照片</span>
+        </a>
+      </section>
+    </template>
+    <DayView v-else-if="section === 'day'" :index="index" @view="showPhotos" />
+    <Album v-else @view="showPhotos" />
+    <div class="status wrap" role="status">
+      <span v-if="store.status === 'loading'">正在讀取最新旅程…</span>
+      <span v-if="store.status === 'offline'">無法更新，正在顯示本機紀錄。</span>
+      <button v-if="['offline', 'ready'].includes(store.status)" @click="store.refresh">
+        <RefreshCw :size="15" />{{ store.status === 'offline' ? '重試' : '更新旅程' }}
+      </button>
+    </div>
+  </main>
+  <footer class="wrap">
+    沖繩 · {{ store.data.trip.title }} <span>封面與每日篇章使用 AI 示意圖</span>
+  </footer>
+  <Viewer ref="viewer" />
+</template>

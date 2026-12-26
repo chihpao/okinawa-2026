@@ -1,132 +1,52 @@
-import { ref } from 'vue'
+const GAS_URL =
+  'https://script.google.com/macros/s/AKfycbyyOxIV_zj1nLN97jCWl8uPY1ecYPDKkbHd3cUjrEH86cPhbphzFL_GzecPzGSSopu5/exec'
 
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbyyOxIV_zj1nLN97jCWl8uPY1ecYPDKkbHd3cUjrEH86cPhbphzFL_GzecPzGSSopu5/exec'
-const POLL_MS = 15000
-const DEBOUNCE_MS = 2000
+// The old planner also stores unpublished edits. Never replace that snapshot.
+const cacheKey = 'okinawa-journal-v1'
+export function validTrip(data) {
+  return (
+    !!data?.trip &&
+    typeof data.trip === 'object' &&
+    [data.trip.startDate, data.trip.endDate].every(
+      (value) => value == null || typeof value === 'string',
+    ) &&
+    Array.isArray(data.days) &&
+    data.days.every(
+      (day) =>
+        typeof day?.date === 'string' &&
+        Array.isArray(day.activities) &&
+        day.activities.every((a) => typeof a?.title === 'string'),
+    ) &&
+    (data.photos == null || Array.isArray(data.photos))
+  )
+}
 
-export function useCloudSync() {
-  const syncState = ref('saved')
-  const syncLabel = ref('已同步')
-  
-  let pollInterval = null
-  let syncTimeout = null
-  let lastKnownHash = null
-  let isSyncing = false
-  let needsSync = false
-
-  function getDeviceId() {
-    let id = localStorage.getItem('okinawa-device-id')
-    if (!id) {
-      id = 'dev-' + Math.random().toString(36).slice(2, 10)
-      localStorage.setItem('okinawa-device-id', id)
-    }
-    return id
-  }
-
-  function setState(state) {
-    syncState.value = state
-    const labels = { saved: '已同步', syncing: '同步中...', unsaved: '未儲存', offline: '離線' }
-    syncLabel.value = labels[state] || ''
-  }
-
-  async function syncToCloud(appData) {
-    if (isSyncing) {
-      needsSync = true
-      return
-    }
-    isSyncing = true
-    setState('syncing')
-    needsSync = false
-    
+export function readCache() {
+  for (const key of [cacheKey, 'okinawa-data-v5']) {
     try {
-      appData._lastModified = Date.now()
-      appData._modifiedBy = getDeviceId()
-      const body = JSON.stringify(appData)
-      
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body
-      })
-      
-      if (!res.ok) throw new Error(`POST failed: ${res.status}`)
-      
-      lastKnownHash = body
-      setState('saved')
-      localStorage.setItem('okinawa-data-v5', body)
-      console.log('[Sync] Pushed to cloud')
-    } catch (err) {
-      console.error('[Sync] Push failed:', err)
-      setState('offline')
-    } finally {
-      isSyncing = false
-      if (needsSync) {
-        scheduleSave(appData)
-      }
+      const data = JSON.parse(localStorage.getItem(key))
+      if (validTrip(data)) return data
+    } catch {
+      /* Storage blocked or obsolete snapshot. Try the next source. */
     }
   }
+}
 
-  async function syncFromCloud(appDataRef, silent = false, onUpdate = null) {
+export async function readCloud() {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const response = await fetch(GAS_URL, { signal: controller.signal, cache: 'no-store' })
+    if (!response.ok) throw new Error('讀取失敗')
+    const data = await response.json()
+    if (!validTrip(data)) throw new Error('行程格式錯誤')
     try {
-      const res = await fetch(`${GAS_URL}?t=${Date.now()}`)
-      if (!res.ok) throw new Error(`GET failed: ${res.status}`)
-      
-      const data = await res.json()
-      const hash = JSON.stringify(data)
-      
-      if (hash !== lastKnownHash) {
-        const wasOurWrite = data._modifiedBy === getDeviceId() && data._lastModified && (Date.now() - data._lastModified < POLL_MS + 2000)
-        
-        if (!wasOurWrite || !lastKnownHash) {
-          appDataRef.value = data
-          lastKnownHash = hash
-          localStorage.setItem('okinawa-data-v5', hash)
-          if (!silent && onUpdate) {
-            onUpdate()
-          }
-          console.log('[Sync] Pulled remote update')
-        } else {
-          lastKnownHash = hash
-        }
-      }
-      setState('saved')
-      return true
-    } catch (err) {
-      console.error('[Sync] Pull failed:', err)
-      if (!silent) setState('offline')
-      return false
+      localStorage.setItem(cacheKey, JSON.stringify(data))
+    } catch {
+      /* Quota exceeded */
     }
-  }
-
-  function startPolling(appDataRef, onUpdate) {
-    if (pollInterval) clearInterval(pollInterval)
-    
-    pollInterval = setInterval(() => {
-      if (!document.hidden) syncFromCloud(appDataRef, false, onUpdate)
-    }, POLL_MS)
-    
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) syncFromCloud(appDataRef, false, onUpdate)
-    })
-    
-    console.log('[Sync] Polling started')
-  }
-
-  function scheduleSave(appData) {
-    setState('unsaved')
-    if (syncTimeout) clearTimeout(syncTimeout)
-    syncTimeout = setTimeout(() => {
-      syncToCloud(appData)
-    }, DEBOUNCE_MS)
-  }
-
-  return {
-    syncState,
-    syncLabel,
-    syncToCloud,
-    syncFromCloud,
-    startPolling,
-    scheduleSave,
-    setState
+    return data
+  } finally {
+    clearTimeout(timeout)
   }
 }
