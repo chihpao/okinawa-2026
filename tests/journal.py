@@ -21,7 +21,7 @@ def check(browser, width, height):
         viewport={"width": width, "height": height}, is_mobile=mobile,
         has_touch=mobile, reduced_motion="reduce" if width == 412 else "no-preference",
     )
-    page.set_default_timeout(4000)
+    page.set_default_timeout(15000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     responses = [TRIP, dict(TRIP, photos=[dict(PHOTOS[i % 2], ts=i) for i in range(14)]), {}, TRIP]
@@ -42,10 +42,10 @@ def check(browser, width, height):
     page.evaluate("document.fonts.ready")
     page.wait_for_timeout(850)
     find = page.locator
-    expect(find(".pin")).to_have_count(4)
+    expect(find(".world")).to_be_visible()
     expect(page.get_by_text("每日行程")).to_have_count(0)
     expect(find(".dock .play")).to_be_in_viewport()
-    assert page.evaluate("document.images[0].naturalWidth") > 0
+    page.wait_for_selector(".world[data-position]")
 
     def capture(name):
         assert page.evaluate("document.body.scrollWidth") == width
@@ -55,14 +55,29 @@ def check(browser, width, height):
     capture("home")
     if width == 412:
         assert not page.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('gsap-'))")
-    for pin, caption in zip(find(".pin").all(), ["古宇利大橋","首里城","棕櫚樹下的夕陽","水族館的鯨鯊"]):
-        if mobile:
-            pin.tap()
-        else:
-            pin.click()
-        expect(find("dialog p")).to_have_text(caption)
-        page.keyboard.press("Escape")
-        expect(find("dialog")).not_to_be_visible()
+    def position():
+        return list(map(float,find("canvas").get_attribute("data-position").split(",")))
+    assert position()[2]==5
+    if mobile:
+        session=page.context.new_cdp_session(page)
+        box=find(".stick").bounding_box()
+        finger={"id":1,"x":box["x"]+box["width"]/2,"y":box["y"]+8}
+        jump=find(".jump").bounding_box()
+        session.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[finger]})
+        session.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[finger,{"id":2,"x":jump["x"]+34,"y":jump["y"]+32}]})
+    else:
+        page.keyboard.down("w")
+        page.keyboard.press("Space")
+    page.wait_for_function("Number(document.querySelector('canvas').dataset.position.split(',')[1]) > 0.2",timeout=8000)
+    expect(find(".visit")).to_be_visible(timeout=20000)
+    if mobile:
+        session.send("Input.dispatchTouchEvent", {"type":"touchEnd","touchPoints":[]})
+    else:
+        page.keyboard.up("w")
+    assert position()[2]<0
+    find(".visit").click()
+    expect(find("dialog p")).to_have_text("首里城")
+    page.keyboard.press("Escape")
     find(".dock .play").click()
     expect(find('[aria-label="暫停"]')).to_be_visible()
     page.keyboard.press("Escape")
@@ -113,6 +128,7 @@ def check(browser, width, height):
       localStorage.setItem("okinawa-data-v5", data)
     }""", cached)
     responses.append({})
+    page.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
     page.goto(URL + "?legacy#day-2", wait_until="networkidle")
     expect(find(".pin")).to_have_count(4)
     find("nav a").last.click()
@@ -128,7 +144,7 @@ def check(browser, width, height):
 
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+    browser = playwright.chromium.launch(executable_path=shutil.which("chromium"), args=["--enable-unsafe-swiftshader"])
     for size in [(390, 844), (412, 915), (1440, 900)]:
         check(browser, *size)
     browser.close()

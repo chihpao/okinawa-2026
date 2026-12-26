@@ -5,3 +5,7 @@ Vue 3、Pinia、Vite。App.vue 在小島與 #album 間切換，GSAP 與 Lenis �
 Album.vue 分類顯示家族照片、小島風景與景點圖庫，每次載入 12 張。Viewer.vue 使用原生 dialog、VueUse 觸控及放映計時。設計變數位於 src/styles/variables.css。
 
 正式版只讀原 GAS，取得資料失敗時繼續顯示本機內容。先讀 okinawa-journal-v1，再讀舊快取 okinawa-data-v5。仍支援 photos 與 days[].activities[].imageUrl。原始 data.json 保留，無須遷移。請勿直接加入私人照片到公開儲存庫。
+
+## 3D 探索模式
+
+World.vue 管理鍵盤、觸控與 WebGL 失效時的插畫備援。island.js 使用 Three.js 幾何模型、共用材質與實例化場景，卸載時釋放 GPU 資源。新增地標時同步調整場景座標與 App.vue 的照片入口。

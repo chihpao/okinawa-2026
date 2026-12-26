@@ -1,4 +1,6 @@
 <script setup>
+import World from './components/World.vue'
+
 import { computed, onMounted, ref, watch, nextTick } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { Map, Images, Play, Camera, Hand, Sparkle } from '@lucide/vue'
@@ -10,6 +12,7 @@ import Viewer from './components/Viewer.vue'
 const store = useTripStore()
 const album = ref(location.hash === '#album')
 const viewer = ref()
+const fallback = ref(false)
 const pins = [
   { id: 'sea', title: '碧海岸邊', start: 0 },
   { id: 'town', title: '琉球街景', start: 2 },
@@ -58,7 +61,13 @@ watch(album, async () => {
     </header>
     <main tabindex="-1">
       <template v-if="!album">
-        <div class="scene">
+        <World
+          v-if="!fallback"
+          :pins="pins"
+          @fallback="fallback = true"
+          @visit="showPhotos(store.memories, pins[$event].start)"
+        />
+        <div v-else class="scene">
           <picture>
             <source media="(max-aspect-ratio: 4/5)" :srcset="'./journal/pocket.webp'" />
             <img
@@ -79,7 +88,7 @@ watch(album, async () => {
             >
           </button>
         </div>
-        <div class="cover-copy">
+        <div class="cover-copy" :class="{ mini: !fallback }">
           <h1>
             <Sparkle class="shine" fill="#ffda46" />Okinawa<svg
               class="flower"
@@ -115,11 +124,13 @@ watch(album, async () => {
           </h1>
           <p>{{ store.dates }}</p>
         </div>
-        <div class="dock">
+        <div class="dock" :class="{ game: !fallback }">
           <button class="play" @click="showPhotos(slides, 0, true)">
             <Play fill="currentColor" :size="20" />回憶放映
           </button>
-          <span><Hand :size="16" />點島上的相機看照片</span>
+          <span
+            ><Hand :size="16" />{{ fallback ? '3D 不可用，點相機看照片' : '靠近地標看照片' }}</span
+          >
         </div>
       </template>
       <Album v-else @view="showPhotos" />

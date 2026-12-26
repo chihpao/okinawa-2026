@@ -688,3 +688,135 @@ dialog p {
     height: 28px;
   }
 }
+.world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  z-index: -1;
+}
+.loading,
+.visit {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+.visit {
+  background: var(--paper-1);
+  font-size: 16px;
+  padding: 0 15px;
+}
+.mini {
+  top: 2%;
+}
+.mini h1 {
+  font-size: min(6.7vw, 10svh);
+}
+.mini p {
+  margin-top: 6px;
+  font-size: 16px;
+}
+.stick,
+.jump {
+  position: absolute;
+  bottom: 6%;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  box-shadow: var(--shadow);
+  display: grid;
+  place-items: center;
+}
+.stick {
+  left: 6%;
+  width: 120px;
+  height: 120px;
+  background: #fff9e89e;
+  cursor: grab;
+}
+.stick span {
+  width: 48%;
+  height: 48%;
+  background: #fff9e8;
+  border: var(--stroke);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.jump {
+  right: 6%;
+  width: 92px;
+  height: 92px;
+  background: var(--accent);
+  color: var(--ink);
+  align-content: center;
+  gap: 2px;
+  font-weight: 900;
+}
+.jump:active {
+  translate: 0 4px;
+  box-shadow: none;
+}
+.game span:after {
+  content: ' · WASD 移動 / 空白鍵跳躍';
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .game span:after {
+    content: none;
+  }
+}
+@media (max-width: 760px) {
+  .mini {
+    top: 12%;
+  }
+  .mini h1 {
+    font-size: 12vw;
+  }
+  .stick {
+    left: 3%;
+    width: 92px;
+    height: 92px;
+  }
+  .jump {
+    right: 4%;
+    width: 72px;
+    height: 72px;
+    font-size: 14px;
+  }
+  .game {
+    bottom: 6%;
+    gap: 9px;
+  }
+  .game .play {
+    min-height: 42px;
+    font-size: 14px;
+    padding: 0 14px;
+  }
+  .game span {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+}
+@media (max-height: 550px) {
+  .mini,
+  .game span {
+    display: none;
+  }
+  .stick {
+    width: 80px;
+    height: 80px;
+  }
+  .jump {
+    width: 66px;
+    height: 66px;
+    font-size: 12px;
+  }
+  .game .play {
+    min-height: 38px;
+    font-size: 14px;
+  }
+}
