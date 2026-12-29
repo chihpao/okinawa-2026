@@ -1,4 +1,16 @@
 import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import shisaUrl from './assets/terracotta-shisa.glb?url'
+
+function disposeShisa(model) {
+  const materials = new Set()
+  model.traverse((object) => {
+    if (!object.isMesh) return
+    object.geometry.dispose()
+    materials.add(object.material)
+  })
+  materials.forEach((material) => material.dispose())
+}
 
 const tau = Math.PI * 2
 const red = 0xe33820,
@@ -266,14 +278,15 @@ export function createWorld(canvas, control) {
   part(shark, 4, 0x1784c4, 0.4, 0.8, 0, 0.42, 0.94)
   ball(shark, 0x1784c4, 1.8, 0.15, 0, 0.38, 0.84, 0.15)
   for (let i = 0; i < 6; i++) ball(shark, cream, i * 0.29 - 0.73, 0.53, 0.61, 0.065)
-  // Shisa with a curled mane, paired fangs and independently swinging paws.
+  // Keep the procedural Shisa available while the Blender model loads.
   const hero = group(scene, 0, 0.06, 5),
     body = group(hero),
-    legs = []
+    fallbackShisa = group(body)
+  let legs = []
   const fur = 0xff8423,
     mane = 0xc84016
-  ball(body, fur, 0, 0.48, 0, 0.42, 0.39, 0.53)
-  const head = group(body, 0, 1, 0.17)
+  ball(fallbackShisa, fur, 0, 0.48, 0, 0.42, 0.39, 0.53)
+  let head = group(fallbackShisa, 0, 1, 0.17)
   ball(head, fur, 0, 0, 0, 0.61, 0.58, 0.53)
   for (let i = 0; i < 13; i++) {
     const a = (i * tau) / 13
@@ -291,14 +304,14 @@ export function createWorld(canvas, control) {
     ball(head, cream, side * 0.124, -0.055, 0.527, 0.157, 0.108, 0.084)
     part(head, 4, cream, side * 0.22, -0.182, 0.56, 0.055, 0.15).rotation.z = Math.PI
     for (const z of [-0.29, 0.29]) {
-      const leg = group(body, side * 0.26, 0.41, z)
+      const leg = group(fallbackShisa, side * 0.26, 0.41, z)
       ball(leg, fur, 0, -0.14, 0, 0.14, 0.21, 0.14)
       ball(leg, cream, 0, -0.28, 0.05, 0.16, 0.105, 0.2)
       legs.push(leg)
     }
   }
   ball(head, dark, 0, 0.007, 0.61, 0.102, 0.068, 0.045)
-  ball(body, mane, 0, 0.72, -0.53, 0.17, 0.3, 0.17)
+  ball(fallbackShisa, mane, 0, 0.72, -0.53, 0.17, 0.3, 0.17)
   // Sea-facing direction sign
   const sign = group(scene, 2.45, 0, 2.75)
   box(sign, 0x934828, 0, 0.51, 0, 0.11, 1, 0.11)
@@ -400,6 +413,26 @@ export function createWorld(canvas, control) {
     o.castShadow = o !== shade
   })
   hero.traverse((o) => (o.castShadow = false))
+  let shisaModel, disposed = false
+  canvas.dataset.shisa = 'procedural'
+  new GLTFLoader().load(shisaUrl, ({ scene: model }) => {
+    const modelHead = model.getObjectByName('Head')
+    const paws = ['L_Back', 'L_Front', 'R_Back', 'R_Front'].map((name) =>
+      model.getObjectByName(`Paw_${name}`),
+    )
+    if (disposed || !modelHead || paws.some((paw) => !paw)) {
+      disposeShisa(model)
+      return
+    }
+    shisaModel = model
+    body.add(model)
+    fallbackShisa.visible = false
+    head = modelHead
+    legs = paws
+    canvas.dataset.shisa = 'terracotta'
+  }, undefined, (error) => {
+    if (!disposed) console.warn('Terracotta Shisa unavailable', error)
+  })
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let last = performance.now(),
     speed = 0,
@@ -488,8 +521,13 @@ export function createWorld(canvas, control) {
   }
   tick(last)
   return () => {
+    disposed = true
     cancelAnimationFrame(frame)
     observer.disconnect()
+    if (shisaModel) {
+      shisaModel.removeFromParent()
+      disposeShisa(shisaModel)
+    }
     scene.traverse((o) => {
       if (o.isInstancedMesh) o.dispose()
       o.geometry?.dispose()

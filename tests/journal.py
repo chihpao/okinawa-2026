@@ -46,6 +46,7 @@ def check(browser, width, height):
     expect(page.get_by_text("每日行程")).to_have_count(0)
     expect(find(".dock .play")).to_be_in_viewport()
     page.wait_for_selector(".world[data-position]")
+    expect(find(".world")).to_have_attribute("data-shisa", "terracotta")
 
     def capture(name):
         assert page.evaluate("document.body.scrollWidth") == width

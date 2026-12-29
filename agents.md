@@ -47,3 +47,7 @@ GitHub 使用 [chihpao/okinawa-2026](https://github.com/chihpao/okinawa-2026)，
 ## 視角及跑步
 
 維護相機時同步測試觸控滑動、指南針回正、加速及地標互動。
+
+## 暖陶土風獅爺
+
+2026-12-29 在 `design/okinawa-terracotta-shisa` 透過 Blender MCP 製作原創角色。保留 `Head` 與四個 `Paw_*` 樞紐名稱與位置，以重用原有步態和控制。調整模型後需確認首頁實際載入 GLB，並測試模型載入失敗時的幾何角色備援。GitHub Pages 與 Cloudflare Pages 共用 `docs/` 成品，可編輯的 Blender 原檔保留在本機。
